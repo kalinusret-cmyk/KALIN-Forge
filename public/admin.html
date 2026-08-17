@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KALİN Forge | Admin</title>
+<style>
+:root{--g:#7cff4f;--bg:#0b0d0b;--panel:#151a15;--text:#f4f7f2;--muted:#9ba39a;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(circle at 10% 0,rgba(124,255,79,.1),transparent 25%),var(--bg);color:var(--text)}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}.box{width:min(420px,100%);padding:32px;border:1px solid var(--line);border-radius:22px;background:rgba(21,26,21,.95);box-shadow:0 25px 70px rgba(0,0,0,.4)}
+h1{margin:0 0 8px}p{color:var(--muted);line-height:1.6}.logo span{color:var(--g)}input,textarea,select{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0d100d;color:var(--text);font:inherit;outline:none}button{padding:11px 15px;border:0;border-radius:10px;background:var(--g);color:#071004;font-weight:900;cursor:pointer}.err{min-height:20px;color:#ff9a9a;font-size:13px;margin-top:12px}
+#app{display:none;max-width:1250px;margin:auto;padding:28px 18px 70px}.top{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:25px}.logout{background:transparent;color:var(--text);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}.stat,.item{border:1px solid var(--line);background:rgba(21,26,21,.9);border-radius:17px;padding:18px}.num{font-size:30px;font-weight:900;color:var(--g)}
+.tools{display:flex;gap:10px;margin:18px 0}.tools button{background:#202720;color:var(--text);border:1px solid var(--line)}.tabs button.active{background:var(--g);color:#071004}
+.list{display:grid;gap:12px}.item-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.meta{color:var(--muted);font-size:12px;margin-top:8px}.message{white-space:pre-wrap;color:#d6dbd4;line-height:1.55;margin:15px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.delete{background:#3b1b1b;color:#ffb8b8}.refresh{margin-left:auto}.hidden{display:none}
+@media(max-width:650px){.stats{grid-template-columns:1fr}.top{align-items:start;flex-direction:column}.tools{flex-wrap:wrap}.refresh{margin-left:0}}
+
+/* Ayarlar + oyun merkezi */
+.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.icon-btn{width:46px;height:46px;padding:0;border-radius:14px;background:#202720;color:var(--text);border:1px solid var(--line);font-size:23px;display:grid;place-items:center;transition:transform .18s,background .18s}
+.icon-btn:hover{transform:rotate(25deg) scale(1.06);background:#293229}
+.modal{position:fixed;inset:0;display:none;z-index:50;background:rgba(0,0,0,.68);backdrop-filter:blur(8px);padding:18px;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.modal-box{width:min(960px,100%);max-height:92vh;overflow:auto;background:#111611;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 30px 100px rgba(0,0,0,.6)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.close-btn{background:#202720;color:var(--text);border:1px solid var(--line);font-size:22px}
+.setting-card{border:1px solid var(--line);border-radius:18px;padding:16px;background:#151a15;margin-bottom:18px}
+.games-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.game-card{background:#151a15;border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;transition:transform .18s,border-color .18s}
+.game-card:hover{transform:translateY(-4px);border-color:rgba(124,255,79,.7)}
+.game-icon{font-size:30px;margin-bottom:8px}
+.game-stage{min-height:470px;border:1px solid var(--line);border-radius:18px;background:#0b0d0b;position:relative;overflow:hidden;padding:16px}
+.game-title{color:var(--g);margin:0 0 12px}.game-back{margin-bottom:14px;background:#202720;color:var(--text);border:1px solid var(--line)}
+.game-canvas{display:block;margin:auto;max-width:100%;background:#101610;border:1px solid var(--line);border-radius:14px}
+.game-info{text-align:center;color:var(--muted);margin:10px 0}
+.memory-grid{display:grid;grid-template-columns:repeat(4,72px);justify-content:center;gap:9px}
+.memory-card{height:72px;background:#202720;color:transparent;border:1px solid var(--line);font-size:30px}
+.memory-card.open,.memory-card.done{background:var(--g);color:#071004}
+.click-wrap{text-align:center;padding-top:70px}.click-target{width:100px;height:100px;border-radius:50%;font-size:38px;margin:20px auto}
+@media(max-width:700px){.games-grid{grid-template-columns:repeat(2,1fr)}.top-actions{width:100%;justify-content:space-between}.top-actions .logout{flex:1}.memory-grid{grid-template-columns:repeat(4,60px)}.memory-card{height:60px}}
+
+</style>
+</head>
+<body>
+<div id="login" class="login"><form id="loginForm" class="box">
+<div class="logo"><h1>KALİN <span>Forge</span></h1></div><p>Yönetim paneline giriş yap.</p>
+<input id="password" type="password" placeholder="Admin şifresi" autocomplete="current-password" required>
+<button style="width:100%;margin-top:12px" type="submit">Giriş Yap</button><div id="loginError" class="err"></div>
+</form></div>
+
+<main id="app">
+<div class="top"><div><h1>KALİN <span style="color:var(--g)">Forge</span> Admin</h1><p>Destek taleplerini ve fikirleri yönet.</p></div><div class="top-actions"><button id="settingsBtn" class="icon-btn" title="Ayarlar ve Oyunlar" aria-label="Ayarlar">⚙</button><button id="logout" class="logout">Çıkış Yap</button></div></div>
+<div class="stats"><div class="stat"><div>Toplam Destek</div><div id="supportCount" class="num">0</div></div><div class="stat"><div>Bekleyen Destek</div><div id="pendingCount" class="num">0</div></div><div class="stat"><div>Toplam Fikir</div><div id="ideaCount" class="num">0</div></div></div>
+<div class="tools tabs"><button class="active" data-tab="support">📩 Destekler</button><button data-tab="ideas">💡 Fikirler</button><button id="refresh" class="refresh">↻ Yenile</button></div>
+<div id="list" class="list"></div>
+</main>
+
+<div id="settingsModal" class="modal" aria-hidden="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div><h2 style="margin:0">⚙ Ayarlar</h2><p style="margin:6px 0 0">Admin paneli eğlence merkezi</p></div>
+      <button id="closeSettings" class="close-btn">×</button>
+    </div>
+    <div id="settingsHome">
+      <div class="setting-card"><b>🎮 Mini Oyunlar</b><p>İstediğin oyuna bas ve hemen oyna. Tüm oyunlar bu HTML dosyasının içinde çalışır.</p></div>
+      <div class="games-grid">
+        <div class="game-card" data-game="dino"><div class="game-icon">🦖</div><b>Dino Run</b><p>Engellerden zıpla.</p></div>
+        <div class="game-card" data-game="pong"><div class="game-icon">🏓</div><b>Pong</b><p>Topu kaçırma.</p></div>
+        <div class="game-card" data-game="memory"><div class="game-icon">🧠</div><b>Hafıza</b><p>Eşleri bul.</p></div>
+        <div class="game-card" data-game="click"><div class="game-icon">⚡</div><b>Hız Tıklama</b><p>10 saniyede rekor yap.</p></div>
+      </div>
+    </div>
+    <div id="gameView" class="hidden">
+      <button id="backGames" class="game-back">← Oyunlara Dön</button>
+      <div id="gameStage" class="game-stage"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let current="support",support=[],ideas=[];
+const $=s=>document.querySelector(s);
+async function api(url,opt={}){const r=await fetch(url,{headers:{"Content-Type":"application/json"},...opt});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"İşlem başarısız.");return d}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function date(n){return new Date(n).toLocaleString("tr-TR")}
+async function load(){[support,ideas]=await Promise.all([api("/api/admin/support"),api("/api/admin/ideas")]);$("#supportCount").textContent=support.length;$("#pendingCount").textContent=support.filter(x=>x.status==="Bekliyor").length;$("#ideaCount").textContent=ideas.length;render()}
+function render(){const arr=current==="support"?support:ideas;$("#list").innerHTML=arr.length?arr.map(x=>`<article class="item"><div class="item-head"><div><b>${esc(x.title)}</b><div class="meta">${esc(x.id)} · ${esc(x.username)} · ${date(x.createdAt)}</div></div>${current==="support"?`<select onchange="statusChange('${x.id}',this.value)">${["Bekliyor","İnceleniyor","Çözüldü"].map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select>`:`<button class="delete" onclick="removeItem('${x.id}')">Sil</button>`}</div><div class="message">${esc(x.message)}</div>${current==="support"?`<div class="actions"><button class="delete" onclick="removeItem('${x.id}')">Talebi Sil</button></div>`:""}</article>`).join(""):`<div class="item">Henüz kayıt yok.</div>`}
+async function statusChange(id,status){try{await api("/api/admin/support/"+id,{method:"PATCH",body:JSON.stringify({status})});await load()}catch(e){alert(e.message)}}
+async function removeItem(id){if(!confirm("Bu kaydı silmek istediğine emin misin?"))return;try{await api("/api/admin/"+(current==="support"?"support":"ideas")+"/"+id,{method:"DELETE"});await load()}catch(e){alert(e.message)}}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{current=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));render()});
+$("#refresh").onclick=()=>load().catch(e=>alert(e.message));
+$("#loginForm").onsubmit=async e=>{e.preventDefault();$("#loginError").textContent="";try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("#password").value})});$("#login").style.display="none";$("#app").style.display="block";await load()}catch(err){$("#loginError").textContent=err.message}};
+$("#logout").onclick=async()=>{await api("/api/admin/logout",{method:"POST"});location.reload()};
+(async()=>{try{await api("/api/admin/me");$("#login").style.display="none";$("#app").style.display="block";await load()}catch{}})();
+
+const settingsModal=$("#settingsModal"),settingsHome=$("#settingsHome"),gameView=$("#gameView"),gameStage=$("#gameStage");
+let activeGame=null,dinoTimer=null,pongTimer=null,clickTimer=null;
+function stopGames(){clearInterval(dinoTimer);clearInterval(pongTimer);clearInterval(clickTimer);dinoTimer=pongTimer=clickTimer=null;activeGame=null}
+function openSettings(){settingsModal.classList.add("show");settingsModal.setAttribute("aria-hidden","false")}
+function closeSettings(){stopGames();settingsModal.classList.remove("show");settingsModal.setAttribute("aria-hidden","true");settingsHome.classList.remove("hidden");gameView.classList.add("hidden")}
+$("#settingsBtn").onclick=openSettings;$("#closeSettings").onclick=closeSettings;
+settingsModal.onclick=e=>{if(e.target===settingsModal)closeSettings()};
+$("#backGames").onclick=()=>{stopGames();gameStage.innerHTML="";gameView.classList.add("hidden");settingsHome.classList.remove("hidden")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsModal.classList.contains("show"))closeSettings()});
+document.querySelectorAll("[data-game]").forEach(card=>card.onclick=()=>startGame(card.dataset.game));
+
+function startGame(type){
+ stopGames();activeGame=type;settingsHome.classList.add("hidden");gameView.classList.remove("hidden");
+ if(type==="dino")dinoGame(); if(type==="pong")pongGame(); if(type==="memory")memoryGame(); if(type==="click")clickGame();
+}
+function dinoGame(){
+ gameStage.innerHTML='<h3 class="game-title">🦖 Dino Run</h3><div class="game-info">Google Dino tarzı: Boşluk tuşu, ↑ veya ekrana dokunarak zıpla</div><canvas id="dinoCanvas" class="game-canvas" width="760" height="330"></canvas><div id="dinoScore" class="game-info">Skor: 0</div>';
+ const c=$("#dinoCanvas"),ctx=c.getContext("2d");
+ let y=244,vy=0,onGround=true,obs=[],score=0,dead=false,lastSpawn=0;
+ const ground=280, playerX=78;
+ const jump=()=>{if(onGround&&!dead){vy=-11.5;onGround=false}};
+ const key=e=>{if([" ","ArrowUp"].includes(e.key)){e.preventDefault();jump()}};
+ document.addEventListener("keydown",key);c.onclick=jump;
+
+ function drawDino(x,yy){
+   ctx.fillStyle="#e8eee5";
+   ctx.fillRect(x+8,yy+14,25,28);       // gövde
+   ctx.fillRect(x+25,yy+5,22,22);       // kafa
+   ctx.fillRect(x+41,yy+10,5,5);        // burun
+   ctx.fillStyle="#0b0d0b";
+   ctx.fillRect(x+37,yy+10,4,4);        // göz
+   ctx.fillStyle="#e8eee5";
+   ctx.fillRect(x+3,yy+18,8,7);         // kuyruk
+   ctx.fillRect(x+12,yy+41,7,9);        // bacak
+   ctx.fillRect(x+28,yy+41,7,9);
+ }
+
+ function drawCactus(o){
+   ctx.fillStyle="#7cff4f";
+   ctx.fillRect(o.x,ground-o.h,o.w,o.h);
+   ctx.fillRect(o.x-o.w*.35,ground-o.h*.58,o.w*.35,6);
+   ctx.fillRect(o.x-o.w*.35,ground-o.h*.75,5,o.h*.23);
+   ctx.fillRect(o.x+o.w,ground-o.h*.43,o.w*.35,6);
+   ctx.fillRect(o.x+o.w+o.w*.35-5,ground-o.h*.64,5,o.h*.25);
+   ctx.fillStyle="rgba(255,255,255,.18)";
+   ctx.fillRect(o.x+4,ground-o.h+4,3,Math.max(8,o.h-8));
+ }
+
+ function frame(t){
+   if(activeGame!=="dino"){document.removeEventListener("keydown",key);return}
+   ctx.clearRect(0,0,c.width,c.height);
+
+   // gökyüzü ve Google Dino tarzı zemin
+   ctx.fillStyle="#111611";ctx.fillRect(0,0,c.width,c.height);
+   ctx.fillStyle="#4d5a4c";ctx.fillRect(0,ground,c.width,2);
+   ctx.fillStyle="#2a322a";
+   for(let i=0;i<c.width;i+=18)ctx.fillRect((i-(score*.35)%18),ground+9+(i%3),8,2);
+
+   vy+=.62;y+=vy;
+   if(y>=ground-50){y=ground-50;vy=0;onGround=true}
+   drawDino(playerX,y);
+
+   // Daha yavaş, düzenli ve Google Dino hissinde engel üretimi
+   if(!lastSpawn || t-lastSpawn>1350+Math.random()*1050){
+     const tall=Math.random()>.35;
+     obs.push({x:c.width+20,w:tall?20:16,h:tall?52:36});
+     lastSpawn=t;
+   }
+
+   const speed=4.0+Math.min(score/1800,2.0); // önceki sürümden belirgin şekilde yavaş
+   obs.forEach(o=>{o.x-=speed;drawCactus(o)});
+   obs=obs.filter(o=>o.x>-60);
+
+   for(const o of obs){
+     const px=playerX+8, pw=35, py=y+8, ph=40;
+     if(px<o.x+o.w&&px+pw>o.x&&py+ph>ground-o.h&&py<ground){
+       dead=true;
+     }
+   }
+
+   if(dead){
+     ctx.fillStyle="rgba(0,0,0,.62)";ctx.fillRect(0,105,c.width,100);
+     ctx.fillStyle="#f4f7f2";ctx.font="bold 27px Arial";
+     ctx.fillText("OYUN BİTTİ",285,145);
+     ctx.font="16px Arial";ctx.fillStyle="#9ba39a";
+     ctx.fillText("Tekrar başlatmak için ekrana tıkla",245,178);
+     c.onclick=()=>dinoGame();
+     return;
+   }
+
+   score++;
+   $("#dinoScore").textContent="Skor: "+Math.floor(score/10);
+   requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame)
+}
+function pongGame(){
+ gameStage.innerHTML='<h3 class="game-title">🏓 Pong</h3><div class="game-info">Farenle veya parmağınla raketi hareket ettir.</div><canvas id="pongCanvas" class="game-canvas" width="760" height="380"></canvas><div id="pongScore" class="game-info">Sen 0 — 0 Bilgisayar</div>';
+ const c=$("#pongCanvas"),ctx=c.getContext("2d");let py=150,ay=150,bx=380,by=190,vx=5,vy=3,you=0,ai=0;
+ const move=e=>{const r=c.getBoundingClientRect(),p=e.touches?e.touches[0]:e;py=Math.max(0,Math.min(310,(p.clientY-r.top)*c.height/r.height-35))};
+ c.onmousemove=move;c.ontouchmove=e=>{e.preventDefault();move(e)},{passive:false};
+ pongTimer=setInterval(()=>{if(activeGame!=="pong")return;ay+=(by-(ay+35))*.08;bx+=vx;by+=vy;if(by<0||by>370)vy*=-1;
+ if(bx<25&&by>py&&by<py+70){vx=Math.abs(vx)+.15}else if(bx>735&&by>ay&&by<ay+70){vx=-Math.abs(vx)-.15}
+ if(bx<0){ai++;bx=380;by=190;vx=5}else if(bx>760){you++;bx=380;by=190;vx=-5}
+ ctx.clearRect(0,0,760,380);ctx.fillStyle="#7cff4f";ctx.fillRect(15,py,10,70);ctx.fillRect(735,ay,10,70);ctx.beginPath();ctx.arc(bx,by,8,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9ba39a";for(let y=0;y<380;y+=24)ctx.fillRect(378,y,4,14);$("#pongScore").textContent=`Sen ${you} — ${ai} Bilgisayar`;
+ },16)
+}
+function memoryGame(){
+ const icons=["🦖","⚒️","💎","🧱","🦖","⚒️","💎","🧱"].sort(()=>Math.random()-.5);let open=[],done=0,locked=false;
+ gameStage.innerHTML='<h3 class="game-title">🧠 Hafıza Oyunu</h3><div class="game-info">Aynı iki sembolü bul.</div><div id="memoryGrid" class="memory-grid"></div>';
+ const grid=$("#memoryGrid");icons.forEach((icon,i)=>{const b=document.createElement("button");b.className="memory-card";b.dataset.icon=icon;b.dataset.i=i;b.textContent=icon;b.onclick=()=>flip(b);grid.appendChild(b)});
+ function flip(b){if(locked||b.classList.contains("open")||b.classList.contains("done"))return;b.classList.add("open");open.push(b);if(open.length===2){locked=true;setTimeout(()=>{if(open[0].dataset.icon===open[1].dataset.icon){open.forEach(x=>x.classList.replace("open","done"));done+=2;if(done===8)setTimeout(()=>alert("Tebrikler, kazandın!"),100)}else open.forEach(x=>x.classList.remove("open"));open=[];locked=false},550)}}
+}
+function clickGame(){
+ gameStage.innerHTML='<h3 class="game-title">⚡ Hız Tıklama</h3><div class="click-wrap"><div id="clickInfo" class="game-info">Başlat ve 10 saniyede olabildiğince çok tıkla!</div><button id="clickTarget" class="click-target">▶</button></div>';
+ const b=$("#clickTarget"),info=$("#clickInfo");let started=false,count=0,left=10;
+ b.onclick=()=>{if(!started){started=true;b.textContent="⚡";clickTimer=setInterval(()=>{left--;info.textContent=`Süre: ${left} | Tıklama: ${count}`;if(left<=0){clearInterval(clickTimer);clickTimer=null;b.disabled=true;b.textContent="🏁";info.textContent=`Bitti! Skorun: ${count}`}},1000)}else count++}
+}
+
+</script>
+</body></html>

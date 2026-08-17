@@ -1,0 +1,3365 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a09">
+<title>KALİN Forge</title>
+
+<style>
+:root{
+  --g:#7cff4f;
+  --g2:#48d92f;
+  --bg:#080a09;
+  --bg2:#0d120e;
+  --panel:#101610;
+  --panel2:#161d17;
+  --text:#f4f7f2;
+  --muted:#98a096;
+  --border:rgba(255,255,255,.09);
+  --border2:rgba(255,255,255,.14);
+  --shadow:0 25px 80px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --anim-speed:1;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-width:320px;
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--g) 12%,transparent),transparent 34%),
+    var(--bg);
+  overflow-x:hidden;
+}
+body.modal-lock{overflow:hidden}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--g);color:#071004}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.28;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:45px 45px;
+  mask-image:linear-gradient(to bottom,#000,transparent 75%);
+  transition:opacity .35s var(--ease);
+}
+
+body.no-grid::before{opacity:0}
+body.no-glow .hero::before{opacity:0}
+body.hover-off .btn:hover,
+body.hover-off .card:hover{transform:none!important}
+
+header{
+  position:sticky;
+  top:0;
+  z-index:50;
+  height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 max(24px,7vw);
+  background:rgba(8,10,9,.76);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+  transition:background .3s var(--ease),backdrop-filter .3s var(--ease);
+}
+
+body.glass-off header,
+body.glass-off .tools{
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:-.8px;
+}
+
+.logo-mark{
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  color:#071004;
+  background:var(--g);
+  border-radius:10px;
+  box-shadow:0 0 25px color-mix(in srgb,var(--g) 30%,transparent);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease);
+}
+
+.logo:hover .logo-mark{
+  transform:rotate(-8deg) scale(1.06);
+  box-shadow:0 0 38px color-mix(in srgb,var(--g) 48%,transparent);
+}
+
+.logo b{color:var(--g)}
+
+nav{
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+nav a,
+#menu,
+#loginNav{
+  position:relative;
+  border:1px solid transparent;
+  border-radius:11px;
+  padding:10px 14px;
+  color:var(--muted);
+  background:transparent;
+  overflow:hidden;
+  transition:
+    color .25s var(--ease),
+    background .25s var(--ease),
+    border-color .25s var(--ease),
+    transform .25s var(--ease);
+}
+
+nav a::after{
+  content:"";
+  position:absolute;
+  left:14px;
+  right:14px;
+  bottom:5px;
+  height:2px;
+  border-radius:99px;
+  background:var(--g);
+  transform:scaleX(0);
+  transition:transform .3s var(--ease);
+}
+
+nav a:hover,
+nav a.active{
+  color:var(--text);
+  background:color-mix(in srgb,var(--g) 6%,transparent);
+}
+
+nav a:hover::after,
+nav a.active::after{transform:scaleX(1)}
+
+#menu{
+  width:46px;
+  height:44px;
+  padding:0;
+  display:none;
+  place-items:center;
+  color:var(--text);
+  font-size:20px;
+}
+
+#menu.show{display:grid}
+
+#menu:hover{
+  color:var(--g);
+  transform:rotate(5deg) scale(1.04);
+  border-color:color-mix(in srgb,var(--g) 35%,var(--border));
+  background:color-mix(in srgb,var(--g) 8%,transparent);
+}
+
+#loginNav{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  padding:0 16px;
+  color:#071004;
+  font-weight:900;
+  background:var(--g);
+  box-shadow:0 10px 25px color-mix(in srgb,var(--g) 18%,transparent);
+}
+
+#loginNav.hide{display:none}
+
+#loginNav:hover{
+  background:var(--g2);
+  transform:translateY(-2px);
+}
+
+#userChip{
+  display:none;
+  align-items:center;
+  gap:9px;
+  padding:6px 14px 6px 6px;
+  border:1px solid var(--border);
+  border-radius:99px;
+  background:rgba(255,255,255,.035);
+  transition:border-color .25s var(--ease),background .25s var(--ease),transform .25s var(--ease);
+}
+
+#userChip.show{
+  display:inline-flex;
+  animation:chipIn calc(.4s * var(--anim-speed)) var(--ease) both;
+}
+
+@keyframes chipIn{
+  from{opacity:0;transform:translateY(-6px) scale(.94)}
+  to{opacity:1;transform:none}
+}
+
+#userChip:hover{
+  border-color:color-mix(in srgb,var(--g) 35%,var(--border));
+  background:color-mix(in srgb,var(--g) 7%,transparent);
+}
+
+#userChip .avatar{
+  width:28px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  color:#071004;
+  font-weight:900;
+  font-size:13px;
+  background:var(--g);
+}
+
+#userChip span{
+  font-size:13px;
+  font-weight:800;
+  color:var(--text);
+  max-width:110px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.hero{
+  position:relative;
+  min-height:620px;
+  display:grid;
+  place-items:center;
+  padding:80px 20px 100px;
+  overflow:hidden;
+}
+
+.hero::before{
+  content:"";
+  position:absolute;
+  width:700px;
+  height:700px;
+  border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--g) 20%,transparent),transparent 67%);
+  filter:blur(15px);
+  pointer-events:none;
+  transition:opacity .35s var(--ease);
+}
+
+.hero-inner{
+  position:relative;
+  z-index:1;
+  max-width:950px;
+  text-align:center;
+  animation:heroEnter calc(.85s * var(--anim-speed)) var(--ease) both;
+}
+
+@keyframes heroEnter{
+  from{opacity:0;transform:translateY(24px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 14px;
+  border:1px solid color-mix(in srgb,var(--g) 28%,var(--border));
+  border-radius:999px;
+  background:color-mix(in srgb,var(--g) 7%,transparent);
+  color:var(--g);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1.4px;
+}
+
+.pulse{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--g);
+  box-shadow:0 0 0 0 color-mix(in srgb,var(--g) 65%,transparent);
+  animation:pulse calc(2s * var(--anim-speed)) infinite;
+}
+
+@keyframes pulse{
+  70%{box-shadow:0 0 0 10px transparent}
+  100%{box-shadow:0 0 0 0 transparent}
+}
+
+.hero h1{
+  margin:24px 0 16px;
+  font-size:clamp(58px,11vw,130px);
+  line-height:.88;
+  letter-spacing:-6px;
+  font-weight:950;
+}
+
+.hero h1 span{
+  display:block;
+  color:var(--g);
+  text-shadow:0 0 45px color-mix(in srgb,var(--g) 22%,transparent);
+}
+
+.hero p{
+  max-width:650px;
+  margin:0 auto;
+  color:var(--muted);
+  font-size:18px;
+  line-height:1.75;
+}
+
+.hero-actions{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:32px;
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:48px;
+  padding:0 19px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  font-weight:800;
+  transition:
+    transform .25s var(--ease),
+    background .25s var(--ease),
+    box-shadow .25s var(--ease),
+    border-color .25s var(--ease);
+}
+
+.btn:hover{transform:translateY(-3px)}
+
+.primary{
+  border-color:transparent;
+  color:#071004;
+  background:var(--g);
+  box-shadow:0 10px 35px color-mix(in srgb,var(--g) 20%,transparent);
+}
+
+.primary:hover{
+  background:var(--g2);
+  box-shadow:0 16px 42px color-mix(in srgb,var(--g) 30%,transparent);
+}
+
+.ghost{
+  background:rgba(255,255,255,.035);
+  color:var(--text);
+}
+
+.ghost:hover{background:rgba(255,255,255,.075)}
+
+.hero-stats{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:38px;
+  margin-top:55px;
+}
+
+.stat strong{
+  display:block;
+  font-size:22px;
+}
+
+.stat span{
+  display:block;
+  margin-top:5px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.wrap{
+  width:min(1200px,calc(100% - 32px));
+  margin:auto;
+}
+
+.section-head{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:22px;
+}
+
+.section-head h2{
+  margin:0;
+  font-size:32px;
+  letter-spacing:-1.3px;
+}
+
+.section-head p{margin:7px 0 0}
+.muted{color:var(--muted);line-height:1.65}
+
+.tools{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+  padding:10px;
+  margin-bottom:22px;
+  border:1px solid var(--border);
+  border-radius:17px;
+  background:rgba(255,255,255,.025);
+  backdrop-filter:blur(10px);
+}
+
+.filters{
+  position:relative;
+  display:flex;
+  gap:4px;
+  flex-wrap:wrap;
+  padding:4px;
+  border-radius:13px;
+}
+
+.filter-slider{
+  position:absolute;
+  top:4px;
+  left:0;
+  height:calc(100% - 8px);
+  border-radius:9px;
+  background:var(--g);
+  box-shadow:0 8px 25px color-mix(in srgb,var(--g) 18%,transparent);
+  transition:
+    transform calc(.38s * var(--anim-speed)) var(--ease),
+    width calc(.38s * var(--anim-speed)) var(--ease);
+  pointer-events:none;
+  will-change:transform,width;
+}
+
+.filters button{
+  position:relative;
+  z-index:1;
+  border:0;
+  border-radius:9px;
+  padding:10px 14px;
+  background:transparent;
+  color:var(--muted);
+  transition:color .22s var(--ease),transform .22s var(--ease);
+}
+
+.filters button:hover{color:var(--text)}
+.filters button.active{color:#071004;font-weight:900}
+
+.search,
+input,
+textarea,
+select{
+  outline:0;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:rgba(0,0,0,.17);
+}
+
+.search{
+  width:min(320px,100%);
+  padding:12px 15px;
+}
+
+input,
+textarea,
+select{
+  width:100%;
+  padding:13px 14px;
+}
+
+textarea{
+  min-height:130px;
+  resize:vertical;
+}
+
+.search:focus,
+input:focus,
+textarea:focus,
+select:focus{
+  border-color:color-mix(in srgb,var(--g) 60%,var(--border));
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 10%,transparent);
+}
+
+select option{background:var(--panel)}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+  perspective:1400px;
+}
+
+.card{
+  position:relative;
+  min-height:340px;
+  padding:22px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.045),transparent 40%),
+    var(--panel);
+  box-shadow:0 10px 30px rgba(0,0,0,.14);
+  animation:cardEnter calc(.6s * var(--anim-speed)) var(--ease) both;
+  transform-style:preserve-3d;
+  transform-origin:center 100%;
+  transition:
+    transform calc(.45s * var(--anim-speed)) var(--ease),
+    border-color .35s var(--ease),
+    box-shadow .45s var(--ease);
+}
+
+.card:nth-child(2){animation-delay:.07s}
+.card:nth-child(3){animation-delay:.14s}
+
+@keyframes cardEnter{
+  from{opacity:0;transform:translateY(24px) scale(.975)}
+  to{opacity:1;transform:none}
+}
+
+.card::before{
+  content:"";
+  position:absolute;
+  width:190px;
+  height:190px;
+  right:-85px;
+  top:-85px;
+  border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--g) 16%,transparent),transparent 68%);
+  transition:transform .45s var(--ease),opacity .45s var(--ease);
+  pointer-events:none;
+}
+
+.card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:0;
+  pointer-events:none;
+  background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.045) 50%,transparent 75%);
+  transform:translateX(-120%);
+  transition:opacity .3s ease,transform .7s var(--ease);
+}
+
+.card:hover{
+  transform:translateY(-26px) scale(1.06) rotateX(4deg);
+  border-color:color-mix(in srgb,var(--g) 65%,var(--border));
+  box-shadow:
+    0 50px 90px rgba(0,0,0,.5),
+    0 0 0 1px color-mix(in srgb,var(--g) 25%,transparent),
+    0 26px 60px color-mix(in srgb,var(--g) 24%,transparent);
+}
+
+.card:active{transform:translateY(-19px) scale(1.03) rotateX(2deg)}
+
+.card:hover::before{
+  transform:scale(1.85);
+  opacity:1;
+}
+.card:hover::after{
+  opacity:1;
+  transform:translateX(120%);
+}
+
+.spotlight{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  opacity:0;
+  pointer-events:none;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--g) 15%,transparent),transparent 72%);
+  transition:opacity .35s var(--ease);
+}
+
+.card:hover .spotlight{opacity:1}
+body.hover-off .card .spotlight{display:none}
+
+.card.hidden{display:none}
+
+.card-top,
+.project-icon,
+.card h3,
+.card p,
+.card-bottom{
+  position:relative;
+  z-index:1;
+}
+
+.card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.type{
+  font-size:10px;
+  letter-spacing:1.5px;
+  color:var(--g);
+  font-weight:900;
+}
+
+.fav{
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.04);
+  color:var(--text);
+  font-size:19px;
+  transition:transform .25s var(--ease),color .25s var(--ease),background .25s var(--ease),border-color .25s var(--ease);
+}
+
+.fav:hover{
+  transform:scale(1.12);
+  color:var(--g);
+}
+
+.fav.active{
+  color:var(--g);
+  border-color:color-mix(in srgb,var(--g) 45%,var(--border));
+  background:color-mix(in srgb,var(--g) 9%,transparent);
+}
+
+.fav.pop{animation:favPop .5s var(--ease)}
+
+@keyframes favPop{
+  0%{transform:scale(1)}
+  35%{transform:scale(1.35) rotate(-10deg)}
+  70%{transform:scale(.9) rotate(5deg)}
+  100%{transform:scale(1)}
+}
+
+.project-icon{
+  width:58px;
+  height:58px;
+  display:grid;
+  place-items:center;
+  margin:28px 0 18px;
+  border-radius:17px;
+  font-size:26px;
+  background:color-mix(in srgb,var(--g) 10%,var(--panel2));
+  border:1px solid color-mix(in srgb,var(--g) 18%,var(--border));
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease);
+}
+
+.card:hover .project-icon{
+  transform:rotate(-9deg) scale(1.18);
+  box-shadow:0 16px 36px color-mix(in srgb,var(--g) 28%,transparent);
+  border-color:color-mix(in srgb,var(--g) 45%,var(--border));
+}
+
+.card h3{
+  margin:0;
+  font-size:24px;
+  letter-spacing:-.6px;
+  transition:color .3s var(--ease);
+}
+
+.card:hover h3{color:var(--g)}
+
+.card p{margin:10px 0}
+
+.card-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:auto;
+  padding-top:20px;
+}
+
+.details{
+  padding:10px 14px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.04);
+  color:var(--text);
+  font-weight:700;
+  transition:transform .25s var(--ease),background .25s var(--ease),border-color .25s var(--ease);
+}
+
+.details:hover{
+  transform:translateY(-2px);
+  background:color-mix(in srgb,var(--g) 8%,transparent);
+  border-color:color-mix(in srgb,var(--g) 35%,var(--border));
+}
+
+.download{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:10px 16px;
+  border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--g) 30%,var(--border));
+  color:#071004;
+  font-weight:900;
+  font-size:14px;
+  cursor:pointer;
+  background:var(--g);
+  overflow:hidden;
+  box-shadow:0 8px 22px color-mix(in srgb,var(--g) 16%,transparent);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s var(--ease);
+}
+
+.download .dl-icon{
+  display:inline-flex;
+  transition:transform .35s var(--ease);
+}
+
+.download:hover{
+  background:var(--g2);
+  transform:translateY(-3px);
+  box-shadow:0 14px 30px color-mix(in srgb,var(--g) 26%,transparent);
+}
+
+.download:hover .dl-icon{transform:translateY(3px)}
+
+.download:active{transform:translateY(-1px) scale(.97)}
+
+.download.is-loading .dl-icon{animation:dlSpin calc(.7s * var(--anim-speed)) linear infinite}
+.download.is-done{background:var(--g2)}
+
+@keyframes dlSpin{
+  from{transform:rotate(0)}
+  to{transform:rotate(360deg)}
+}
+
+span.download{
+  color:var(--muted);
+  background:rgba(255,255,255,.04);
+  border-color:var(--border);
+  box-shadow:none;
+  cursor:default;
+  font-weight:700;
+}
+
+span.download:hover{transform:none;box-shadow:none;background:rgba(255,255,255,.04)}
+
+.no-results{
+  display:none;
+  margin-top:18px;
+  padding:30px;
+  text-align:center;
+  border:1px dashed var(--border);
+  border-radius:18px;
+  color:var(--muted);
+}
+
+.no-results.show{display:block}
+
+.box{
+  position:relative;
+  overflow:hidden;
+  margin:35px 0;
+  padding:35px;
+  border-radius:22px;
+  border:1px solid var(--border);
+  background:
+    radial-gradient(circle at 90% 20%,color-mix(in srgb,var(--g) 16%,transparent),transparent 32%),
+    var(--panel);
+}
+
+.box h2{margin:0 0 8px;font-size:28px}
+
+footer{
+  margin-top:60px;
+  padding:35px 20px;
+  text-align:center;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  font-size:13px;
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  opacity:0;
+  visibility:hidden;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+  transition:opacity .3s var(--ease),visibility .3s;
+}
+
+.overlay.active{
+  opacity:1;
+  visibility:visible;
+}
+
+.side{
+  position:fixed;
+  top:0;
+  right:0;
+  z-index:101;
+  width:min(380px,92vw);
+  height:100dvh;
+  padding:90px 20px 20px;
+  overflow-y:auto;
+  transform:translateX(105%);
+  transition:transform .42s var(--ease);
+  border-left:1px solid var(--border);
+  background:var(--panel);
+  box-shadow:var(--shadow);
+}
+
+.side.active{transform:translateX(0)}
+.side h2{margin:0 0 20px;font-size:27px}
+
+.side button{
+  width:100%;
+  margin:5px 0;
+  padding:15px;
+  text-align:left;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:rgba(255,255,255,.035);
+  transition:transform .25s var(--ease),border-color .25s var(--ease),background .25s var(--ease);
+}
+
+.side button:hover{
+  transform:translateX(-4px);
+  border-color:color-mix(in srgb,var(--g) 35%,var(--border));
+  background:color-mix(in srgb,var(--g) 7%,transparent);
+}
+
+.modal{
+  position:fixed;
+  left:50%;
+  top:50%;
+  z-index:102;
+  width:min(680px,calc(100% - 28px));
+  max-height:min(88dvh,850px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:24px;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:translate(-50%,-46%) scale(.98);
+  border:1px solid var(--border);
+  border-radius:22px;
+  background:var(--panel);
+  box-shadow:var(--shadow);
+  transition:opacity .3s var(--ease),visibility .3s,transform .38s var(--ease);
+}
+
+.modal.active{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transform:translate(-50%,-50%) scale(1);
+}
+
+.mh{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.mh h2{margin:0}
+
+.close{
+  position:relative;
+  z-index:5;
+  width:40px;
+  height:40px;
+  flex:0 0 40px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:rgba(255,255,255,.04);
+  color:var(--text);
+  font-size:24px;
+  line-height:1;
+  touch-action:manipulation;
+  transition:transform .3s var(--ease),background .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease);
+}
+
+.close::before{
+  content:"";
+  position:absolute;
+  inset:-12px;
+  border-radius:inherit;
+}
+
+.close:hover{
+  transform:rotate(90deg) scale(1.08);
+  color:#fff;
+  background:rgba(255,80,95,.14);
+  border-color:rgba(255,100,115,.45);
+}
+
+.form{display:grid;gap:12px}
+
+.form-shell{
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 100% 0,color-mix(in srgb,var(--g) 9%,transparent),transparent 35%),
+    rgba(255,255,255,.018);
+}
+
+.form-top{
+  display:flex;
+  gap:13px;
+  align-items:flex-start;
+  margin-bottom:18px;
+}
+
+.form-badge{
+  width:48px;
+  height:48px;
+  flex:0 0 48px;
+  display:grid;
+  place-items:center;
+  border-radius:15px;
+  font-size:23px;
+  background:color-mix(in srgb,var(--g) 11%,var(--panel2));
+  border:1px solid color-mix(in srgb,var(--g) 20%,var(--border));
+}
+
+.form-top b{display:block;font-size:17px}
+.form-top span{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.5}
+
+.help-search-wrap{position:relative;margin-bottom:15px}
+
+.faq{
+  margin:9px 0;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:rgba(255,255,255,.025);
+  overflow:hidden;
+  transition:border-color .25s var(--ease),background .25s var(--ease),transform .25s var(--ease);
+}
+
+.faq:hover{
+  transform:translateY(-2px);
+  border-color:color-mix(in srgb,var(--g) 28%,var(--border));
+}
+
+.faq b{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:16px;
+  cursor:pointer;
+}
+
+.faq-arrow{
+  color:var(--g);
+  transition:transform .3s var(--ease);
+}
+
+.faq p{
+  max-height:0;
+  overflow:hidden;
+  opacity:0;
+  margin:0 16px;
+  color:var(--muted);
+  line-height:1.6;
+  transition:max-height .35s var(--ease),opacity .25s ease,margin .35s var(--ease);
+}
+
+.faq.open{
+  border-color:color-mix(in srgb,var(--g) 32%,var(--border));
+  background:color-mix(in srgb,var(--g) 5%,transparent);
+}
+
+.faq.open .faq-arrow{transform:rotate(180deg)}
+
+.faq.open p{
+  max-height:160px;
+  margin:0 16px 16px;
+  opacity:1;
+}
+
+.settings-modal{
+  width:min(850px,calc(100% - 28px));
+  max-height:min(90dvh,900px);
+  padding:0;
+  overflow:hidden;
+}
+
+.settings-modal .mh{
+  position:sticky;
+  top:0;
+  z-index:3;
+  margin:0;
+  padding:22px 24px 18px;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+}
+
+.settings-modal-desc{
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.settings-layout{
+  display:grid;
+  grid-template-columns:175px minmax(0,1fr);
+  height:min(72dvh,680px);
+  min-height:480px;
+}
+
+.settings-tabs{
+  padding:14px;
+  overflow-y:auto;
+  border-right:1px solid var(--border);
+  background:color-mix(in srgb,var(--panel2) 82%,#000 18%);
+}
+
+.settings-tab{
+  width:100%;
+  padding:12px 13px;
+  margin-bottom:5px;
+  text-align:left;
+  border:1px solid transparent;
+  border-radius:11px;
+  color:var(--muted);
+  background:transparent;
+  transition:transform .25s var(--ease),color .25s var(--ease),background .25s var(--ease);
+}
+
+.settings-tab:hover{
+  transform:translateX(3px);
+  color:var(--text);
+  background:rgba(255,255,255,.035);
+}
+
+.settings-tab.active{
+  color:var(--text);
+  border-color:color-mix(in srgb,var(--g) 25%,var(--border));
+  background:color-mix(in srgb,var(--g) 9%,var(--panel2));
+  box-shadow:inset 3px 0 var(--g);
+}
+
+.settings-content{
+  min-width:0;
+  height:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:24px;
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--g) 45%,var(--panel2)) transparent;
+}
+
+.settings-page{
+  display:none;
+  animation:settingsIn .3s var(--ease);
+}
+
+.settings-page.active{display:block}
+
+@keyframes settingsIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+
+.settings-title{margin:0;font-size:24px}
+.settings-subtitle{
+  margin:7px 0 20px;
+  color:var(--muted);
+  line-height:1.55;
+  font-size:13px;
+}
+
+.setting-card{
+  padding:17px;
+  margin-bottom:12px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+}
+
+.account-row{
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+
+.account-avatar{
+  width:44px;
+  height:44px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  color:#071004;
+  background:var(--g);
+  font-weight:950;
+  font-size:17px;
+}
+
+.account-details b{display:block;font-size:14.5px}
+.account-details span{font-size:12.5px;color:var(--muted)}
+
+.account-empty{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.setting-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:4px 0;
+}
+
+.setting-row + .setting-row{
+  margin-top:13px;
+  padding-top:17px;
+  border-top:1px solid var(--border);
+}
+
+.setting-info{flex:1}
+.setting-info b{display:block;margin-bottom:5px}
+.setting-info span{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+
+.switch{
+  position:relative;
+  width:48px;
+  min-width:48px;
+  height:27px;
+  padding:0;
+  display:block;
+}
+
+.switch input{
+  position:absolute;
+  opacity:0;
+  pointer-events:none;
+}
+
+.switch-ui{
+  position:absolute;
+  inset:0;
+  border-radius:999px;
+  background:#303632;
+  border:1px solid var(--border);
+  transition:.25s var(--ease);
+}
+
+.switch-ui::after{
+  content:"";
+  position:absolute;
+  width:19px;
+  height:19px;
+  top:3px;
+  left:4px;
+  border-radius:50%;
+  background:#cfd5cc;
+  transition:.3s var(--ease);
+}
+
+.switch input:checked + .switch-ui{
+  background:color-mix(in srgb,var(--g) 55%,#182016);
+  border-color:color-mix(in srgb,var(--g) 50%,var(--border));
+}
+
+.switch input:checked + .switch-ui::after{
+  left:23px;
+  background:#fff;
+}
+
+.color-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+  margin-top:15px;
+}
+
+.color-choice{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:10px 11px;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:#202622;
+  text-align:left;
+  transition:transform .2s var(--ease),border-color .2s var(--ease),background .2s var(--ease);
+}
+
+.color-choice:hover{
+  transform:translateY(-2px);
+  border-color:color-mix(in srgb,var(--g) 55%,var(--border));
+}
+
+.color-choice.selected{
+  border-color:color-mix(in srgb,var(--g) 65%,var(--border));
+  background:color-mix(in srgb,var(--g) 10%,#202622);
+}
+
+.color-choice span{
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  box-shadow:0 0 0 2px rgba(255,255,255,.08);
+}
+
+.range-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:16px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.setting-range{
+  flex:1;
+  padding:0;
+  accent-color:var(--g);
+  box-shadow:none!important;
+}
+
+.range-value{
+  margin-top:10px;
+  color:var(--g);
+  font-size:12px;
+  font-weight:800;
+  text-align:center;
+}
+
+.modern-select{
+  margin-top:14px;
+  background:#202622;
+}
+
+.settings-action{
+  width:100%;
+  margin-top:14px;
+  padding:12px;
+  border-radius:11px;
+  border:1px solid var(--border);
+  background:#202622;
+  color:var(--text);
+  font-weight:800;
+  transition:transform .25s var(--ease),border-color .25s var(--ease),background .25s var(--ease);
+}
+
+.settings-action:hover{transform:translateY(-2px)}
+.danger-soft:hover{
+  border-color:#ff6979;
+  background:rgba(255,70,90,.08);
+}
+
+.detail-modal{
+  width:min(720px,calc(100% - 28px));
+  padding:0;
+  overflow:hidden;
+}
+
+.detail-top{
+  position:relative;
+  padding:30px;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 90% 0,color-mix(in srgb,var(--g) 22%,transparent),transparent 38%),
+    linear-gradient(135deg,rgba(255,255,255,.035),transparent);
+  border-bottom:1px solid var(--border);
+}
+
+.detail-top::after{
+  content:"";
+  position:absolute;
+  width:260px;
+  height:260px;
+  right:-120px;
+  bottom:-150px;
+  border-radius:50%;
+  background:color-mix(in srgb,var(--g) 8%,transparent);
+  filter:blur(20px);
+}
+
+.detail-close{
+  position:absolute;
+  z-index:2;
+  right:20px;
+  top:20px;
+}
+
+.detail-hero{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+
+.detail-icon{
+  width:78px;
+  height:78px;
+  flex:0 0 78px;
+  display:grid;
+  place-items:center;
+  font-size:35px;
+  border-radius:23px;
+  background:color-mix(in srgb,var(--g) 11%,var(--panel2));
+  border:1px solid color-mix(in srgb,var(--g) 25%,var(--border));
+  box-shadow:0 18px 35px rgba(0,0,0,.18);
+}
+
+.detail-type{
+  display:inline-flex;
+  padding:7px 10px;
+  border-radius:999px;
+  color:var(--g);
+  background:color-mix(in srgb,var(--g) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--g) 22%,var(--border));
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.3px;
+}
+
+.detail-top h2{
+  margin:9px 0 0;
+  padding-right:45px;
+  font-size:32px;
+  letter-spacing:-1px;
+}
+
+.detail-body{padding:25px 30px 30px}
+
+.detail-description{
+  margin:0 0 22px;
+  color:var(--muted);
+  line-height:1.75;
+}
+
+.detail-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+.detail-item{
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:rgba(255,255,255,.025);
+}
+
+.detail-item span{
+  display:block;
+  margin-bottom:6px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.detail-item b{font-size:14px}
+
+.detail-status{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:18px;
+  padding:13px 15px;
+  border-radius:13px;
+  color:var(--g);
+  font-weight:900;
+  background:color-mix(in srgb,var(--g) 7%,transparent);
+  border:1px solid color-mix(in srgb,var(--g) 22%,var(--border));
+}
+
+.login-modal{
+  width:min(470px,calc(100% - 28px));
+  padding:0;
+  overflow:hidden;
+}
+
+.login-head{
+  position:relative;
+  padding:32px 28px 25px;
+  overflow:hidden;
+  border-bottom:1px solid var(--border);
+  background:
+    radial-gradient(circle at 85% 0,color-mix(in srgb,var(--g) 20%,transparent),transparent 42%),
+    var(--panel);
+}
+
+.login-brand{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+
+.login-brand .login-logo{
+  width:52px;
+  height:52px;
+  display:grid;
+  place-items:center;
+  border-radius:16px;
+  color:#071004;
+  background:var(--g);
+  font-size:22px;
+  font-weight:950;
+  box-shadow:0 14px 30px color-mix(in srgb,var(--g) 20%,transparent);
+}
+
+.login-brand h2{
+  margin:0;
+  font-size:28px;
+  font-weight:950;
+  letter-spacing:-1px;
+}
+
+.login-brand h2 span{color:var(--g)}
+.login-brand p{
+  margin:5px 0 0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.login-body{padding:25px 28px 28px}
+
+.login-note{
+  margin:0 0 18px;
+  padding:12px 13px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:var(--muted);
+  background:rgba(255,255,255,.025);
+  font-size:12px;
+  line-height:1.55;
+}
+
+.login-note b{color:var(--text)}
+
+.login-submit{width:100%;margin-top:3px}
+
+.auth-tabs{
+  display:flex;
+  gap:6px;
+  margin-bottom:18px;
+  padding:4px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:rgba(255,255,255,.03);
+  position:relative;
+}
+
+.auth-tab{
+  position:relative;
+  z-index:1;
+  flex:1;
+  padding:11px 10px;
+  border-radius:10px;
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-weight:800;
+  font-size:14px;
+  transition:color .3s var(--ease);
+}
+
+.auth-tab-slider{
+  position:absolute;
+  z-index:0;
+  top:4px;
+  bottom:4px;
+  left:4px;
+  width:calc(50% - 4px);
+  border-radius:10px;
+  background:var(--g);
+  box-shadow:0 8px 20px color-mix(in srgb,var(--g) 30%,transparent);
+  transition:transform .35s var(--ease);
+}
+
+.auth-tab.active{color:#071004}
+.auth-tab[data-auth-tab="register"].active ~ .auth-tab-slider,
+.auth-tabs[data-active="register"] .auth-tab-slider{transform:translateX(100%)}
+
+.auth-panel{display:none}
+.auth-panel.active{display:block;animation:authPanelIn calc(.4s * var(--anim-speed)) var(--ease) both}
+
+@keyframes authPanelIn{
+  from{opacity:0;transform:translateY(10px) scale(.98)}
+  to{opacity:1;transform:none}
+}
+
+.auth-error{
+  display:none;
+  align-items:flex-start;
+  gap:9px;
+  padding:12px 13px;
+  margin-bottom:14px;
+  border-radius:11px;
+  border:1px solid color-mix(in srgb,#ff6b6b 35%,var(--border));
+  background:color-mix(in srgb,#ff6b6b 10%,transparent);
+  color:#ffb3b3;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.5;
+}
+
+.auth-error.show{
+  display:flex;
+  animation:authShake calc(.45s * var(--anim-speed)) var(--ease);
+}
+
+@keyframes authShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+
+.auth-success{
+  display:none;
+  align-items:center;
+  gap:9px;
+  padding:12px 13px;
+  margin-bottom:14px;
+  border-radius:11px;
+  border:1px solid color-mix(in srgb,var(--g) 35%,var(--border));
+  background:color-mix(in srgb,var(--g) 10%,transparent);
+  color:var(--g);
+  font-size:13px;
+  font-weight:800;
+}
+
+.auth-success.show{
+  display:flex;
+  animation:authPanelIn calc(.35s * var(--anim-speed)) var(--ease);
+}
+
+.auth-switch{
+  margin:16px 0 0;
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+}
+
+.auth-switch button{
+  background:none;
+  border:0;
+  color:var(--g);
+  font-weight:900;
+  cursor:pointer;
+  padding:0;
+}
+
+.auth-switch button:hover{text-decoration:underline}
+
+.auth-hint{
+  margin:-4px 0 4px;
+  font-size:11.5px;
+  color:var(--muted);
+  padding-left:2px;
+}
+
+.btn.primary .btn-spin{
+  display:none;
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  border:2px solid rgba(7,16,4,.3);
+  border-top-color:#071004;
+  animation:btnSpin .7s linear infinite;
+}
+
+.btn.primary.is-loading .btn-spin{display:inline-block}
+.btn.primary.is-loading .btn-label{opacity:.85}
+
+@keyframes btnSpin{to{transform:rotate(360deg)}}
+
+.field-error{
+  color:#ff9a9a;
+  font-size:11.5px;
+  font-weight:700;
+  margin:-6px 0 2px 2px;
+  display:none;
+}
+
+.field-error.show{display:block}
+
+.toast{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  z-index:200;
+  width:min(340px,calc(100% - 36px));
+  padding:15px;
+  border:1px solid color-mix(in srgb,var(--g) 45%,var(--border));
+  border-radius:14px;
+  background:var(--panel2);
+  box-shadow:var(--shadow);
+  animation:toastIn .35s var(--ease);
+}
+
+.toast.pos-left{
+  right:auto;
+  left:18px;
+  animation:toastInLeft .35s var(--ease);
+}
+
+@keyframes toastInLeft{
+  from{opacity:0;transform:translateY(16px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+
+@keyframes toastIn{
+  from{opacity:0;transform:translateY(16px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+
+.light{
+  --bg:#edf2eb;
+  --bg2:#e4ece2;
+  --panel:#ffffff;
+  --panel2:#f0f3ee;
+  --text:#172016;
+  --muted:#687267;
+  --border:rgba(0,0,0,.12);
+  --border2:rgba(0,0,0,.16);
+}
+
+.light header{background:rgba(237,242,235,.78)}
+.light .search,
+.light input,
+.light textarea,
+.light select{background:rgba(255,255,255,.72)}
+.light .color-choice,
+.light .modern-select,
+.light .settings-action{background:#e2e7e0}
+
+.compact .card{
+  min-height:285px;
+  padding:16px;
+}
+
+.compact .project-icon{margin:18px 0 12px}
+
+.noanim *,
+.noanim *::before,
+.noanim *::after{
+  animation-duration:.001ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.001ms!important;
+  scroll-behavior:auto!important;
+}
+
+@media(max-width:850px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  nav a{display:none}
+
+  .settings-layout{
+    grid-template-columns:1fr;
+    height:min(74dvh,720px);
+  }
+
+  .settings-tabs{
+    display:flex;
+    flex-direction:row;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:10px;
+    border-right:0;
+    border-bottom:1px solid var(--border);
+  }
+
+  .settings-tab{
+    width:auto;
+    min-width:max-content;
+    margin:0;
+  }
+
+  .settings-tab.active{box-shadow:inset 0 -3px var(--g)}
+}
+
+@media(max-width:580px){
+  header{height:68px;padding:0 16px}
+  .logo{font-size:19px}
+  .hero{min-height:540px;padding:70px 16px}
+  .hero h1{letter-spacing:-3px}
+  .hero p{font-size:15px}
+  .hero-stats{gap:22px}
+  .cards{grid-template-columns:1fr}
+  .tools{align-items:stretch}
+  .filters{
+    overflow:auto;
+    flex-wrap:nowrap;
+    padding-bottom:4px;
+  }
+  .filters button{white-space:nowrap}
+  .search{width:100%}
+  .section-head h2{font-size:27px}
+  .box{padding:25px}
+  .settings-modal .mh{padding:18px}
+  .settings-content{padding:17px}
+  .color-grid{grid-template-columns:1fr}
+  .settings-title{font-size:21px}
+  .detail-top{padding:25px 20px}
+  .detail-body{padding:20px}
+  .detail-grid{grid-template-columns:1fr}
+  .detail-hero{align-items:flex-start}
+  .detail-icon{width:65px;height:65px;flex-basis:65px;font-size:29px}
+  .detail-top h2{font-size:26px}
+  .login-head{padding:28px 22px 22px}
+  .login-body{padding:22px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="menuO" class="overlay"></div>
+<div id="modalO" class="overlay"></div>
+
+<header>
+  <a href="#" class="logo">
+    <span class="logo-mark">K</span>
+    <span><b>KALİN</b> Forge</span>
+  </a>
+
+  <nav>
+    <a href="#projects" class="nav-link active" data-nav-filter="all">Projects</a>
+    <a href="#projects" class="nav-link" data-nav-filter="mod">Mods</a>
+    <a href="#projects" class="nav-link" data-nav-filter="resource">Resource Packs</a>
+    <a href="#projects" class="nav-link" data-nav-filter="project">Project</a>
+
+    <button id="loginNav" type="button">Giriş Yap</button>
+
+    <button id="userChip" type="button" aria-label="Menüyü aç">
+      <span class="avatar" id="userAvatar">K</span>
+      <span id="userName">Kullanıcı</span>
+    </button>
+
+    <button id="menu" type="button" aria-label="Menüyü aç">☰</button>
+  </nav>
+</header>
+
+<aside id="side" class="side">
+  <h2>KALİN <span style="color:var(--g)">Forge</span></h2>
+
+  <button type="button" data-open="idea">💡 Fikir Gönder</button>
+  <button type="button" data-open="help">❓ Yardım Merkezi</button>
+  <button type="button" data-open="support">🛠️ Destek</button>
+  <button type="button" data-open="settings">⚙️ Ayarlar</button>
+  <button type="button" id="logoutBtn" style="color:#ff8b93;margin-top:14px">🚪 Çıkış Yap</button>
+</aside>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">
+      <span class="pulse"></span>
+      MINECRAFT PROJECTS
+    </div>
+
+    <h1>KALİN <span>FORGE</span></h1>
+
+    <p>
+      Minecraft için geliştirilmiş modlar, resource pack'ler
+      ve özel projeler. Daha detaylı, daha kaliteli ve farklı
+      bir deneyim.
+    </p>
+
+    <div class="hero-actions">
+      <a class="btn primary" href="#projects">Projeleri Keşfet →</a>
+      <button class="btn ghost" type="button" data-open="idea">Fikir Gönder</button>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat"><strong>3+</strong><span>Aktif Proje</span></div>
+      <div class="stat"><strong>1.21.x</strong><span>Güncel Sürüm</span></div>
+      <div class="stat"><strong>2026</strong><span>KALİN Forge</span></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="projects">
+  <div class="section-head">
+    <div>
+      <h2>Projeler</h2>
+      <p class="muted">KALİN Forge tarafından yayınlanan ve geliştirilen projeler.</p>
+    </div>
+  </div>
+
+  <div class="tools">
+    <div class="filters" id="filters">
+      <span id="filterSlider" class="filter-slider"></span>
+      <button type="button" data-f="all" class="active">Tümü</button>
+      <button type="button" data-f="mod">Mod</button>
+      <button type="button" data-f="resource">Resource Pack</button>
+      <button type="button" data-f="project">Project</button>
+    </div>
+
+    <input id="search" class="search" type="search" placeholder="Projelerde ara..." autocomplete="off">
+  </div>
+
+  <div id="cards" class="cards">
+    <article
+      id="packs"
+      class="card"
+      data-c="resource"
+      data-name="Kalin Pack"
+      data-desc="Minecraft dünyana daha modern, detaylı ve güzel bir görünüm kazandıran özel resource pack."
+      data-v="1.0.0"
+      data-mc="1.21.x"
+      data-size="42 MB"
+      data-status="Tam Sürüm"
+      data-up="16 Ağustos 2026"
+      data-icon="🎨"
+    >
+      <div class="spotlight"></div>
+      <div class="card-top">
+        <span class="type">RESOURCE PACK</span>
+        <button class="fav" type="button" aria-label="Favoriye ekle">♡</button>
+      </div>
+
+      <div class="project-icon">🎨</div>
+      <h3>Kalin Pack</h3>
+      <p class="muted">Minecraft dünyana daha modern, detaylı ve güzel bir görünüm kazandır.</p>
+
+      <div class="card-bottom">
+        <button type="button" class="details">Detaylar</button>
+        <a class="download" href="KalinpackV1.zip" download>
+          <span class="dl-icon">⬇</span> İndir
+        </a>
+      </div>
+    </article>
+
+    <article
+      id="mods"
+      class="card"
+      data-c="mod"
+      data-name="Coming Soon Mod"
+      data-desc="Yeni Minecraft modları geliştiriliyor. İlk sürüm yakında yayınlanacak."
+      data-v="0.1 Beta"
+      data-mc="1.21.x"
+      data-size="Yakında"
+      data-status="Beta"
+      data-up="Yakında"
+      data-icon="⚙️"
+    >
+      <div class="spotlight"></div>
+      <div class="card-top">
+        <span class="type">MOD</span>
+        <button class="fav" type="button" aria-label="Favoriye ekle">♡</button>
+      </div>
+
+      <div class="project-icon">⚙️</div>
+      <h3>Coming Soon</h3>
+      <p class="muted">Yeni Minecraft modları geliştiriliyor. Daha fazlası yakında.</p>
+
+      <div class="card-bottom">
+        <button type="button" class="details">Detaylar</button>
+        <span class="download">Yakında</span>
+      </div>
+    </article>
+
+    <article
+      class="card"
+      data-c="project"
+      data-name="Kalin World"
+      data-desc="KALİN Forge için geliştirilen özel ve kapsamlı Minecraft projesi."
+      data-v="0.1 Preview"
+      data-mc="1.21.x"
+      data-size="120 MB"
+      data-status="Yakında"
+      data-up="Duyurulacak"
+      data-icon="🌍"
+    >
+      <div class="spotlight"></div>
+      <div class="card-top">
+        <span class="type">PROJECT</span>
+        <button class="fav" type="button" aria-label="Favoriye ekle">♡</button>
+      </div>
+
+      <div class="project-icon">🌍</div>
+      <h3>Kalin World</h3>
+      <p class="muted">KALİN Forge için geliştirilen özel Minecraft dünyası ve projesi.</p>
+
+      <div class="card-bottom">
+        <button type="button" class="details">Detaylar</button>
+        <span class="download">Yakında</span>
+      </div>
+    </article>
+  </div>
+
+  <div id="none" class="no-results">
+    Aradığın kriterlere uygun proje bulunamadı.
+  </div>
+
+  <div class="box">
+    <h2>Daha fazlası yolda. 🚀</h2>
+    <p class="muted">Yeni modlar, resource pack'ler ve özel Minecraft projeleri geliştiriliyor.</p>
+    <button class="btn primary" type="button" data-open="idea">Bir Fikir Gönder</button>
+  </div>
+</main>
+
+<footer>
+  © 2026 KALİN Forge — Minecraft Projects
+</footer>
+
+<div id="login" class="modal login-modal">
+  <div class="login-head">
+    <button class="close" type="button" style="position:absolute;right:20px;top:20px">×</button>
+
+    <div class="login-brand">
+      <div class="login-logo">K</div>
+      <div>
+        <h2>KALİN <span>Forge</span></h2>
+        <p id="authHeadline">Devam etmek için hesabına giriş yap.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-body">
+    <div class="auth-tabs" id="authTabs" data-active="login">
+      <button type="button" class="auth-tab active" data-auth-tab="login">Giriş Yap</button>
+      <button type="button" class="auth-tab" data-auth-tab="register">Kayıt Ol</button>
+      <span class="auth-tab-slider"></span>
+    </div>
+
+    <div id="authErrorLogin" class="auth-error"></div>
+    <div id="authSuccessLogin" class="auth-success"></div>
+
+    <div id="authPanelLogin" class="auth-panel active">
+      <p class="login-note">
+        <b>Giriş yaptıktan sonra</b> indirme, fikir gönderme, destek ve menü özelliklerine erişebilirsin.
+      </p>
+
+      <div class="form">
+        <input id="loginEmail" type="email" placeholder="E-posta" autocomplete="email">
+        <input id="loginPassword" type="password" placeholder="Şifre" autocomplete="current-password">
+        <button id="loginSubmit" class="btn primary login-submit" type="button">
+          <span class="btn-label">Giriş Yap →</span>
+          <span class="btn-spin"></span>
+        </button>
+      </div>
+
+      <p class="auth-switch">
+        Hesabın yok mu?
+        <button type="button" data-auth-switch="register">Kayıt Ol</button>
+      </p>
+    </div>
+
+    <div id="authPanelRegister" class="auth-panel">
+      <p class="login-note">
+        <b>Kayıt ol</b> — 30 saniyede hesabını oluştur, hemen giriş yapmış olarak devam et.
+      </p>
+
+      <div id="authErrorRegister" class="auth-error"></div>
+      <div id="authSuccessRegister" class="auth-success"></div>
+
+      <div class="form">
+        <input id="registerUsername" placeholder="Kullanıcı adı" autocomplete="username">
+        <span class="auth-hint">3-32 karakter, harf/rakam/boşluk kullanabilirsin.</span>
+
+        <input id="registerEmail" type="email" placeholder="E-posta" autocomplete="email">
+
+        <input id="registerPassword" type="password" placeholder="Şifre" autocomplete="new-password">
+        <span class="auth-hint">En az 8 karakter.</span>
+
+        <input id="registerConfirm" type="password" placeholder="Şifre (tekrar)" autocomplete="new-password">
+
+        <button id="registerSubmit" class="btn primary login-submit" type="button">
+          <span class="btn-label">Hesap Oluştur →</span>
+          <span class="btn-spin"></span>
+        </button>
+      </div>
+
+      <p class="auth-switch">
+        Zaten hesabın var mı?
+        <button type="button" data-auth-switch="login">Giriş Yap</button>
+      </p>
+    </div>
+  </div>
+</div>
+
+<div id="idea" class="modal">
+  <div class="mh">
+    <h2>💡 Fikir Gönder</h2>
+    <button class="close" type="button">×</button>
+  </div>
+
+  <div class="form-shell">
+    <div class="form-top">
+      <div class="form-badge">💡</div>
+      <div>
+        <b>Yeni bir fikir paylaş</b>
+        <span>Fikrini detaylı şekilde gönder, geliştirme sürecinde değerlendirelim.</span>
+      </div>
+    </div>
+
+    <div class="form">
+      <select id="ideaType">
+        <option>Yeni Mod</option>
+        <option>Resource Pack</option>
+        <option>Yeni Proje</option>
+        <option>Site Özelliği</option>
+        <option>Diğer</option>
+      </select>
+
+      <input id="ideaTitle" placeholder="Başlık">
+
+      <textarea id="ideaDescription" placeholder="Fikrini mümkün olduğunca açık anlat..."></textarea>
+
+      <select id="ideaPriority">
+        <option>Düşük</option>
+        <option selected>Normal</option>
+        <option>Yüksek</option>
+      </select>
+
+      <button id="sendIdea" type="button" class="btn primary">Fikri Gönder →</button>
+    </div>
+  </div>
+</div>
+
+<div id="support" class="modal">
+  <div class="mh">
+    <h2>🛠️ Destek</h2>
+    <button class="close" type="button">×</button>
+  </div>
+
+  <div class="form-shell">
+    <div class="form-top">
+      <div class="form-badge">🛠️</div>
+      <div>
+        <b>Destek talebi oluştur</b>
+        <span>Yaşadığın sorunu açıklayıp doğrudan destek talebi gönderebilirsin.</span>
+      </div>
+    </div>
+
+    <div class="form">
+      <select id="supportCategory">
+        <option>İndirme sorunu</option>
+        <option>Site hatası</option>
+        <option>Mod sorunu</option>
+        <option>Resource Pack sorunu</option>
+        <option>Hesap / Favoriler</option>
+        <option>Diğer</option>
+      </select>
+
+      <input id="supportTitle" placeholder="Sorunun kısa başlığı">
+      <textarea id="supportDescription" placeholder="Sorunu ayrıntılı şekilde anlat..."></textarea>
+      <input id="supportContact" placeholder="İletişim bilgisi (isteğe bağlı)">
+
+      <button id="sendSupport" type="button" class="btn primary">
+        Destek Talebi Oluştur →
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="help" class="modal">
+  <div class="mh">
+    <h2>❓ Yardım Merkezi</h2>
+    <button class="close" type="button">×</button>
+  </div>
+
+  <div class="help-search-wrap">
+    <input id="helpSearch" placeholder="Yardım konusunda ara..." autocomplete="off">
+  </div>
+
+  <div id="faqs">
+    <div class="faq">
+      <b>Projeyi nasıl indirebilirim?<span class="faq-arrow">⌄</span></b>
+      <p>Kullanılabilir bir projenin kartındaki “İndir” düğmesine basarak dosyayı indirebilirsin.</p>
+    </div>
+
+    <div class="faq">
+      <b>Favoriler ne işe yarıyor?<span class="faq-arrow">⌄</span></b>
+      <p>Kalp düğmesine bastığın projeler tarayıcında favori olarak saklanır.</p>
+    </div>
+
+    <div class="faq">
+      <b>Ayarlar kaydediliyor mu?<span class="faq-arrow">⌄</span></b>
+      <p>Evet. Ayarların tarayıcının localStorage özelliğinde saklanır.</p>
+    </div>
+
+    <div class="faq">
+      <b>Fikir veya destek talebi gönderebilir miyim?<span class="faq-arrow">⌄</span></b>
+      <p>Evet. Giriş yaptıktan sonra menüden Fikir Gönder veya Destek seçeneklerini kullanabilirsin.</p>
+    </div>
+
+    <div class="faq">
+      <b>Hesabım yok, nasıl kayıt olurum?<span class="faq-arrow">⌄</span></b>
+      <p>Giriş Yap penceresindeki "Kayıt Ol" sekmesinden kullanıcı adı, e-posta ve şifre girerek birkaç saniyede hesap oluşturabilirsin. Kayıt sonrası otomatik olarak giriş yapmış olursun.</p>
+    </div>
+  </div>
+</div>
+
+<div id="settings" class="modal settings-modal">
+  <div class="mh">
+    <div>
+      <h2>⚙️ Ayarlar</h2>
+      <p class="settings-modal-desc">KALİN Forge deneyimini kendine göre özelleştir.</p>
+    </div>
+    <button class="close" type="button">×</button>
+  </div>
+
+  <div class="settings-layout">
+    <div class="settings-tabs">
+      <button class="settings-tab active" type="button" data-settings-tab="appearance">🎨 Görünüm</button>
+      <button class="settings-tab" type="button" data-settings-tab="animations">✨ Animasyon</button>
+      <button class="settings-tab" type="button" data-settings-tab="interface">🖥️ Arayüz</button>
+      <button class="settings-tab" type="button" data-settings-tab="content">❤️ İçerik</button>
+      <button class="settings-tab" type="button" data-settings-tab="notifications">🔔 Bildirim</button>
+      <button class="settings-tab" type="button" data-settings-tab="system">⚙️ Sistem</button>
+    </div>
+
+    <div class="settings-content">
+      <section class="settings-page active" data-settings-page="appearance">
+        <h3 class="settings-title">🎨 Görünüm</h3>
+        <p class="settings-subtitle">Sitenin renklerini ve genel temasını değiştir.</p>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <b>🌙 Karanlık tema</b>
+              <span>KALİN Forge'un koyu temasını kullan.</span>
+            </div>
+            <label class="switch">
+              <input id="dark" type="checkbox">
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <b>🎨 Vurgu rengi</b>
+            <span>Butonlar, aktif sekmeler ve efektlerde kullanılacak ana renk.</span>
+          </div>
+
+          <div class="color-grid">
+            <button class="color color-choice" type="button" data-color="#7cff4f"><span style="background:#7cff4f"></span>Yeşil</button>
+            <button class="color color-choice" type="button" data-color="#59a8ff"><span style="background:#59a8ff"></span>Mavi</button>
+            <button class="color color-choice" type="button" data-color="#d57cff"><span style="background:#d57cff"></span>Mor</button>
+            <button class="color color-choice" type="button" data-color="#ff6b81"><span style="background:#ff6b81"></span>Pembe</button>
+            <button class="color color-choice" type="button" data-color="#ffb84d"><span style="background:#ffb84d"></span>Turuncu</button>
+            <button class="color color-choice" type="button" data-color="#4de1d1"><span style="background:#4de1d1"></span>Turkuaz</button>
+            <button class="color color-choice" type="button" data-color="#ff5d5d"><span style="background:#ff5d5d"></span>Kırmızı</button>
+            <button class="color color-choice" type="button" data-color="#d8e34d"><span style="background:#d8e34d"></span>Lime</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-page" data-settings-page="animations">
+        <h3 class="settings-title">✨ Animasyonlar</h3>
+        <p class="settings-subtitle">Geçişleri, hareketleri ve efektlerin hızını ayarla.</p>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <b>✨ Animasyonlar</b>
+              <span>Site genelindeki geçiş ve hareket efektlerini aç veya kapat.</span>
+            </div>
+            <label class="switch">
+              <input id="anim" type="checkbox">
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <b>⚡ Animasyon hızı</b>
+            <span>Geçişlerin ve efektlerin hızını yumuşak şekilde ayarla.</span>
+          </div>
+
+          <div class="range-row">
+            <span>Yavaş</span>
+            <input id="animSpeed" class="setting-range" type="range" min="0.6" max="1.6" step="0.1" value="1">
+            <span>Hızlı</span>
+          </div>
+
+          <div id="animSpeedText" class="range-value">Normal</div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <b>🫧 Hover efektleri</b>
+              <span>Kartların ve butonların üzerine gelince hareket ve ışık efekti göster.</span>
+            </div>
+            <label class="switch">
+              <input id="hoverEffects" type="checkbox">
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <b>🌟 Arka plan ışıkları</b>
+              <span>Hero ve sayfa üzerindeki hafif vurgu ışıklarını göster.</span>
+            </div>
+            <label class="switch">
+              <input id="glowEffects" type="checkbox">
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-page" data-settings-page="interface">
+        <h3 class="settings-title">🖥️ Arayüz</h3>
+        <p class="settings-subtitle">Kartların ve genel görünümün nasıl görüneceğini belirle.</p>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <b>📦 Kompakt görünüm</b>
+              <span>Proje kartlarını daha kısa ve sıkı göster.</span>
+            </div>
+            <label class="switch">
+              <input id="compact" type="checkbox">
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <b>🔮 Cam efekti</b>
+              <span>Menü ve panellerde blur ve cam görünümünü kullan.</span>
+            </div>
+            <label class="switch">
+              <input id="glassEffect" type="checkbox">
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <b>▦ Arka plan ızgarası</b>
+              <span>Sayfanın arkasındaki hafif kare desenini göster.</span>
+            </div>
+            <label class="switch">
+              <input id="gridEffect" type="checkbox">
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-page" data-settings-page="content">
+        <h3 class="settings-title">❤️ İçerik</h3>
+        <p class="settings-subtitle">Projeler ve içeriklerle ilgili tercihlerini ayarla.</p>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <b>❤️ Favoriler</b>
+              <span>Proje kartlarında favoriye ekleme düğmesini göster.</span>
+            </div>
+            <label class="switch">
+              <input id="favorites" type="checkbox">
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <b>🎯 Varsayılan filtre</b>
+            <span>Site açıldığında hangi proje kategorisinin seçileceğini belirle.</span>
+          </div>
+
+          <select id="defaultFilter" class="modern-select">
+            <option value="all">Tümü</option>
+            <option value="mod">Mod</option>
+            <option value="resource">Resource Pack</option>
+            <option value="project">Project</option>
+          </select>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <b>❤️ Favorileri yönet</b>
+            <span>Tarayıcıda kayıtlı tüm proje favorilerini temizle.</span>
+          </div>
+          <button id="clearFav" type="button" class="settings-action danger-soft">♡ Favorileri Temizle</button>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <b>↕️ Sıralama</b>
+            <span>Proje kartlarının hangi sıraya göre listeleneceğini seç.</span>
+          </div>
+
+          <select id="sortOrder" class="modern-select">
+            <option value="default">Varsayılan</option>
+            <option value="name-asc">İsme göre (A-Z)</option>
+            <option value="name-desc">İsme göre (Z-A)</option>
+            <option value="recent">Son güncellenene göre</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="settings-page" data-settings-page="notifications">
+        <h3 class="settings-title">🔔 Bildirimler</h3>
+        <p class="settings-subtitle">Site içindeki başarı, hata ve bilgi mesajlarını yönet.</p>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-info">
+              <b>🔔 Bildirimler</b>
+              <span>Fikir, destek ve ayar işlemlerinden sonra bildirim göster.</span>
+            </div>
+            <label class="switch">
+              <input id="notifications" type="checkbox">
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <b>⏱️ Bildirim süresi</b>
+            <span>Bildirimlerin ekranda ne kadar kalacağını seç.</span>
+          </div>
+
+          <select id="toastTime" class="modern-select">
+            <option value="2500">2.5 saniye</option>
+            <option value="4000">4 saniye</option>
+            <option value="6000">6 saniye</option>
+            <option value="8000">8 saniye</option>
+          </select>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <b>📍 Bildirim konumu</b>
+            <span>Bildirimlerin ekranın hangi köşesinde çıkacağını seç.</span>
+          </div>
+
+          <select id="toastPosition" class="modern-select">
+            <option value="right">Sağ alt</option>
+            <option value="left">Sol alt</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="settings-page" data-settings-page="system">
+        <h3 class="settings-title">⚙️ Sistem</h3>
+        <p class="settings-subtitle">KALİN Forge ayarlarını ve yerel verileri yönet.</p>
+
+        <div class="setting-card">
+          <div class="setting-info" style="margin-bottom:12px">
+            <b>👤 Hesap Bilgisi</b>
+            <span>Şu anda giriş yapmış olduğun hesap.</span>
+          </div>
+          <div id="accountBox"></div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <b>🧹 Ayarları sıfırla</b>
+            <span>Tema, renkler, animasyonlar ve diğer tüm kişisel ayarları varsayılana döndürür.</span>
+          </div>
+          <button id="reset" type="button" class="settings-action danger-soft">↻ Tüm Ayarları Sıfırla</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="details" class="modal detail-modal">
+  <div class="detail-top">
+    <button class="close detail-close" type="button">×</button>
+
+    <div class="detail-hero">
+      <div id="di" class="detail-icon">📦</div>
+
+      <div>
+        <span id="dtype" class="detail-type">PROJECT</span>
+        <h2 id="dn">Proje</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <p id="dd" class="detail-description"></p>
+
+    <div class="detail-grid">
+      <div class="detail-item">
+        <span>SÜRÜM</span>
+        <b id="dv">-</b>
+      </div>
+
+      <div class="detail-item">
+        <span>MINECRAFT</span>
+        <b id="dm">-</b>
+      </div>
+
+      <div class="detail-item">
+        <span>DOSYA BOYUTU</span>
+        <b id="ds">-</b>
+      </div>
+
+      <div class="detail-item">
+        <span>SON GÜNCELLEME</span>
+        <b id="du">-</b>
+      </div>
+    </div>
+
+    <div class="detail-status">
+      <span>●</span>
+      <span id="dst">-</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const D = {
+  dark:true,
+  color:"#7cff4f",
+  anim:true,
+  compact:false,
+  favorites:true,
+  notifications:true,
+  filter:"all",
+  animSpeed:1,
+  hoverEffects:true,
+  glowEffects:true,
+  glassEffect:true,
+  gridEffect:true,
+  toastTime:4000,
+  toastPosition:"right",
+  sortOrder:"default"
+};
+
+let S = loadSettings();
+let F = S.filter;
+
+function loadSettings(){
+  try{
+    return {...D,...JSON.parse(localStorage.getItem("kfSettings") || "{}")};
+  }catch{
+    return {...D};
+  }
+}
+
+function saveSettings(){
+  localStorage.setItem("kfSettings",JSON.stringify(S));
+}
+
+function updateSpeedText(){
+  const speed = Number(S.animSpeed);
+  let text = "Normal";
+
+  if(speed <= .7) text = "Çok yavaş";
+  else if(speed <= .9) text = "Yavaş";
+  else if(speed <= 1.1) text = "Normal";
+  else if(speed <= 1.3) text = "Hızlı";
+  else text = "Çok hızlı";
+
+  $("animSpeedText").textContent = text;
+}
+
+function applySettings(){
+  document.body.classList.toggle("light",!S.dark);
+  document.body.classList.toggle("noanim",!S.anim);
+  document.body.classList.toggle("compact",S.compact);
+  document.body.classList.toggle("hover-off",!S.hoverEffects);
+  document.body.classList.toggle("no-glow",!S.glowEffects);
+  document.body.classList.toggle("no-grid",!S.gridEffect);
+  document.body.classList.toggle("glass-off",!S.glassEffect);
+
+  document.documentElement.style.setProperty("--g",S.color);
+  document.documentElement.style.setProperty("--anim-speed",S.animSpeed);
+
+  $("dark").checked = S.dark;
+  $("anim").checked = S.anim;
+  $("compact").checked = S.compact;
+  $("favorites").checked = S.favorites;
+  $("notifications").checked = S.notifications;
+  $("hoverEffects").checked = S.hoverEffects;
+  $("glowEffects").checked = S.glowEffects;
+  $("glassEffect").checked = S.glassEffect;
+  $("gridEffect").checked = S.gridEffect;
+  $("defaultFilter").value = S.filter;
+  $("toastTime").value = String(S.toastTime);
+  $("toastPosition").value = S.toastPosition;
+  $("sortOrder").value = S.sortOrder;
+  $("animSpeed").value = S.animSpeed;
+
+  updateSpeedText();
+
+  document.querySelectorAll(".fav").forEach(button=>{
+    button.style.display = S.favorites ? "" : "none";
+  });
+
+  document.querySelectorAll(".color-choice").forEach(button=>{
+    button.classList.toggle("selected",button.dataset.color === S.color);
+  });
+
+  requestAnimationFrame(updateFilterSlider);
+}
+
+function toast(title,message){
+  if(!S.notifications) return;
+
+  document.querySelector(".toast")?.remove();
+
+  const box = document.createElement("div");
+  box.className = "toast" + (S.toastPosition === "left" ? " pos-left" : "");
+
+  const titleEl = document.createElement("b");
+  titleEl.textContent = title;
+
+  const br = document.createElement("br");
+
+  const small = document.createElement("small");
+  small.textContent = message;
+
+  box.append(titleEl,br,small);
+  document.body.append(box);
+
+  setTimeout(()=>box.remove(),Number(S.toastTime));
+}
+
+/* AUTH */
+
+let currentUser = null;
+
+function isLoggedIn(){
+  return !!currentUser;
+}
+
+function updateAuthUI(){
+  const logged = isLoggedIn();
+
+  $("menu").classList.toggle("show",logged);
+  $("loginNav").classList.toggle("hide",logged);
+  $("userChip").classList.toggle("show",logged);
+
+  if(logged){
+    const name = currentUser.username || "Kullanıcı";
+    $("userName").textContent = name;
+    $("userAvatar").textContent = name.trim().charAt(0).toUpperCase() || "K";
+  }
+
+  renderAccountBox();
+}
+
+function renderAccountBox(){
+  const box = $("accountBox");
+  if(!box) return;
+
+  if(!isLoggedIn()){
+    box.innerHTML = "";
+
+    const wrap = document.createElement("div");
+    wrap.className = "account-empty";
+    wrap.textContent = "Giriş yapmadın. Hesap bilgilerini görmek için giriş yap.";
+
+    box.append(wrap);
+    return;
+  }
+
+  box.innerHTML = "";
+
+  const row = document.createElement("div");
+  row.className = "account-row";
+
+  const avatar = document.createElement("div");
+  avatar.className = "account-avatar";
+  avatar.textContent = (currentUser.username || "K").trim().charAt(0).toUpperCase();
+
+  const details = document.createElement("div");
+  details.className = "account-details";
+
+  const nameEl = document.createElement("b");
+  nameEl.textContent = currentUser.username || "Kullanıcı";
+
+  const emailEl = document.createElement("span");
+  emailEl.textContent = currentUser.email || "";
+
+  details.append(nameEl,emailEl);
+  row.append(avatar,details);
+  box.append(row);
+}
+
+async function fetchMe(){
+  try{
+    const response = await fetch("/api/me");
+    const data = await response.json();
+    currentUser = (data.ok && data.loggedIn) ? data.user : null;
+  }catch{
+    currentUser = null;
+  }
+  updateAuthUI();
+}
+
+async function logout(){
+  try{
+    await fetch("/api/logout",{method:"POST"});
+  }catch{}
+
+  currentUser = null;
+
+  closeMenu();
+  closeModal();
+  updateAuthUI();
+
+  toast("Çıkış yapıldı","Görüşmek üzere!");
+}
+
+function requireLogin(){
+  if(isLoggedIn()) return true;
+  setAuthTab("login");
+  toast("Giriş gerekli","Devam etmek için giriş yap ya da kayıt ol.");
+  openModal("login");
+  return false;
+}
+
+$("loginNav").addEventListener("click",()=>{
+  setAuthTab("login");
+  openModal("login");
+});
+
+$("userChip").addEventListener("click",()=>{
+  const opening = !$("side").classList.contains("active");
+
+  $("side").classList.toggle("active",opening);
+  $("menuO").classList.toggle("active",opening);
+  document.body.classList.toggle("modal-lock",opening);
+});
+
+/* AUTH TABS */
+
+function setAuthTab(tab){
+  $("authTabs").dataset.active = tab;
+
+  document.querySelectorAll(".auth-tab").forEach(button=>{
+    button.classList.toggle("active",button.dataset.authTab === tab);
+  });
+
+  $("authPanelLogin").classList.toggle("active",tab === "login");
+  $("authPanelRegister").classList.toggle("active",tab === "register");
+
+  $("authHeadline").textContent = tab === "login"
+    ? "Devam etmek için hesabına giriş yap."
+    : "Birkaç saniyede yeni bir hesap oluştur.";
+
+  hideAuthMessage("authErrorLogin");
+  hideAuthMessage("authSuccessLogin");
+  hideAuthMessage("authErrorRegister");
+  hideAuthMessage("authSuccessRegister");
+}
+
+document.querySelectorAll("[data-auth-tab]").forEach(button=>{
+  button.addEventListener("click",()=>setAuthTab(button.dataset.authTab));
+});
+
+document.querySelectorAll("[data-auth-switch]").forEach(button=>{
+  button.addEventListener("click",()=>setAuthTab(button.dataset.authSwitch));
+});
+
+function showAuthMessage(id,message){
+  const el = $(id);
+  el.textContent = message;
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
+}
+
+function hideAuthMessage(id){
+  $(id).classList.remove("show");
+}
+
+function setButtonLoading(id,loading){
+  $(id).classList.toggle("is-loading",loading);
+  $(id).disabled = loading;
+}
+
+/* LOGIN */
+
+async function submitLogin(){
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  hideAuthMessage("authErrorLogin");
+
+  if(!email || !password){
+    showAuthMessage("authErrorLogin","E-posta ve şifreni gir.");
+    return;
+  }
+
+  setButtonLoading("loginSubmit",true);
+
+  try{
+    const response = await fetch("/api/login",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email,password})
+    });
+
+    const data = await response.json();
+
+    if(!response.ok || !data.ok){
+      throw new Error(data.error || "Giriş yapılamadı.");
+    }
+
+    currentUser = data.user;
+    $("loginPassword").value = "";
+
+    updateAuthUI();
+    closeModal();
+
+    toast("Giriş başarılı",`${currentUser.username}, KALİN Forge'a hoş geldin.`);
+  }catch(error){
+    showAuthMessage("authErrorLogin",error.message);
+  }finally{
+    setButtonLoading("loginSubmit",false);
+  }
+}
+
+$("loginSubmit").addEventListener("click",submitLogin);
+
+$("loginPassword").addEventListener("keydown",event=>{
+  if(event.key === "Enter") submitLogin();
+});
+
+$("loginEmail").addEventListener("keydown",event=>{
+  if(event.key === "Enter") submitLogin();
+});
+
+/* REGISTER */
+
+async function submitRegister(){
+  const username = $("registerUsername").value.trim();
+  const email = $("registerEmail").value.trim();
+  const password = $("registerPassword").value;
+  const confirmPassword = $("registerConfirm").value;
+
+  hideAuthMessage("authErrorRegister");
+
+  if(!username || !email || !password || !confirmPassword){
+    showAuthMessage("authErrorRegister","Tüm alanları doldur.");
+    return;
+  }
+
+  if(password !== confirmPassword){
+    showAuthMessage("authErrorRegister","Şifreler birbiriyle aynı değil.");
+    return;
+  }
+
+  setButtonLoading("registerSubmit",true);
+
+  try{
+    const response = await fetch("/api/register",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({username,email,password,confirmPassword})
+    });
+
+    const data = await response.json();
+
+    if(!response.ok || !data.ok){
+      throw new Error(data.error || "Kayıt oluşturulamadı.");
+    }
+
+    currentUser = data.user;
+
+    $("registerPassword").value = "";
+    $("registerConfirm").value = "";
+
+    updateAuthUI();
+    showAuthMessage("authSuccessRegister","Hesabın oluşturuldu! Yönlendiriliyorsun...");
+
+    setTimeout(()=>{
+      closeModal();
+      toast("Hoş geldin",`${currentUser.username}, KALİN Forge ailesine katıldın.`);
+    },700);
+  }catch(error){
+    showAuthMessage("authErrorRegister",error.message);
+  }finally{
+    setButtonLoading("registerSubmit",false);
+  }
+}
+
+$("registerSubmit").addEventListener("click",submitRegister);
+
+document.querySelectorAll("#registerConfirm,#registerPassword,#registerEmail,#registerUsername").forEach(input=>{
+  input.addEventListener("keydown",event=>{
+    if(event.key === "Enter") submitRegister();
+  });
+});
+
+/* MENU */
+
+function closeMenu(){
+  $("side").classList.remove("active");
+  $("menuO").classList.remove("active");
+
+  if(!document.querySelector(".modal.active")){
+    document.body.classList.remove("modal-lock");
+  }
+}
+
+$("menu").addEventListener("click",()=>{
+  if(!requireLogin()) return;
+
+  const opening = !$("side").classList.contains("active");
+
+  $("side").classList.toggle("active",opening);
+  $("menuO").classList.toggle("active",opening);
+  document.body.classList.toggle("modal-lock",opening);
+});
+
+$("menuO").addEventListener("click",closeMenu);
+$("logoutBtn").addEventListener("click",logout);
+
+/* MODALS */
+
+function openModal(id){
+  closeMenu();
+
+  document.querySelectorAll(".modal").forEach(modal=>{
+    modal.classList.remove("active");
+  });
+
+  $("modalO").classList.add("active");
+  $(id).classList.add("active");
+  document.body.classList.add("modal-lock");
+}
+
+function closeModal(){
+  document.querySelectorAll(".modal").forEach(modal=>{
+    modal.classList.remove("active");
+  });
+
+  $("modalO").classList.remove("active");
+  document.body.classList.remove("modal-lock");
+}
+
+document.querySelectorAll("[data-open]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    if(button.dataset.open !== "settings" && !requireLogin()) return;
+    openModal(button.dataset.open);
+  });
+});
+
+document.querySelectorAll(".close").forEach(button=>{
+  button.addEventListener("click",closeModal);
+});
+
+$("modalO").addEventListener("click",closeModal);
+
+document.addEventListener("keydown",event=>{
+  if(event.key === "Escape"){
+    closeModal();
+    closeMenu();
+  }
+});
+
+/* FAVORITES */
+
+function getFavorites(){
+  try{
+    return JSON.parse(localStorage.getItem("kfFav") || "[]");
+  }catch{
+    return [];
+  }
+}
+
+function setupFavorites(){
+  const favorites = getFavorites();
+
+  document.querySelectorAll(".card").forEach(card=>{
+    const button = card.querySelector(".fav");
+    if(!button) return;
+
+    const name = card.dataset.name;
+    const active = favorites.includes(name);
+
+    button.textContent = active ? "♥" : "♡";
+    button.classList.toggle("active",active);
+
+    button.onclick = ()=>{
+      if(!requireLogin()) return;
+
+      let list = getFavorites();
+
+      if(list.includes(name)){
+        list = list.filter(item=>item !== name);
+      }else{
+        list.push(name);
+      }
+
+      localStorage.setItem("kfFav",JSON.stringify(list));
+
+      button.classList.remove("pop");
+      void button.offsetWidth;
+      button.classList.add("pop");
+
+      setTimeout(setupFavorites,180);
+    };
+  });
+}
+
+/* CARD SPOTLIGHT */
+
+document.querySelectorAll(".card").forEach(card=>{
+  const spot = card.querySelector(".spotlight");
+  if(!spot) return;
+
+  card.addEventListener("pointermove",event=>{
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty("--mx",`${event.clientX - rect.left}px`);
+    card.style.setProperty("--my",`${event.clientY - rect.top}px`);
+  });
+});
+
+/* FILTER */
+
+function updateFilterSlider(){
+  const active = document.querySelector(".filters button.active");
+  const slider = $("filterSlider");
+  const filters = $("filters");
+
+  if(!active || !slider || !filters) return;
+
+  const activeRect = active.getBoundingClientRect();
+  const parentRect = filters.getBoundingClientRect();
+
+  const x = activeRect.left - parentRect.left - 4 + filters.scrollLeft;
+
+  slider.style.width = activeRect.width + "px";
+  slider.style.transform = `translate3d(${x}px,0,0)`;
+}
+
+function setFilter(value){
+  F = value;
+  filterCards();
+  syncTopNavigation();
+}
+
+const TR_MONTHS = {"ocak":0,"şubat":1,"mart":2,"nisan":3,"mayıs":4,"haziran":5,"temmuz":6,"ağustos":7,"eylül":8,"ekim":9,"kasım":10,"aralık":11};
+
+function parseTRDate(str){
+  const match = String(str || "").toLowerCase().match(/(\d{1,2})\s+([a-zçğıöşü]+)\s+(\d{4})/i);
+  if(!match) return null;
+
+  const month = TR_MONTHS[match[2]];
+  if(month === undefined) return null;
+
+  return new Date(Number(match[3]),month,Number(match[1])).getTime();
+}
+
+function sortCards(){
+  const container = $("cards");
+  const cards = Array.from(container.querySelectorAll(".card"));
+
+  let sorted = cards;
+
+  if(S.sortOrder === "name-asc"){
+    sorted = cards.slice().sort((a,b)=>(a.dataset.name || "").localeCompare(b.dataset.name || "","tr"));
+  }else if(S.sortOrder === "name-desc"){
+    sorted = cards.slice().sort((a,b)=>(b.dataset.name || "").localeCompare(a.dataset.name || "","tr"));
+  }else if(S.sortOrder === "recent"){
+    sorted = cards.slice().sort((a,b)=>{
+      const da = parseTRDate(a.dataset.up);
+      const db = parseTRDate(b.dataset.up);
+
+      if(da === null && db === null) return 0;
+      if(da === null) return 1;
+      if(db === null) return -1;
+
+      return db - da;
+    });
+  }
+
+  sorted.forEach(card=>container.appendChild(card));
+}
+
+function filterCards(){
+  sortCards();
+
+  const search = $("search").value.trim().toLowerCase();
+  let count = 0;
+
+  document.querySelectorAll(".card").forEach(card=>{
+    const categoryOK = F === "all" || card.dataset.c === F;
+    const text = `${card.dataset.name || ""} ${card.dataset.desc || ""}`.toLowerCase();
+    const searchOK = text.includes(search);
+    const visible = categoryOK && searchOK;
+
+    card.classList.toggle("hidden",!visible);
+
+    if(visible) count++;
+  });
+
+  $("none").classList.toggle("show",count === 0);
+
+  document.querySelectorAll("[data-f]").forEach(button=>{
+    button.classList.toggle("active",button.dataset.f === F);
+  });
+
+  requestAnimationFrame(updateFilterSlider);
+}
+
+document.querySelectorAll("[data-f]").forEach(button=>{
+  button.addEventListener("click",()=>setFilter(button.dataset.f));
+});
+
+$("search").addEventListener("input",filterCards);
+
+$("filters").addEventListener("scroll",()=>{
+  requestAnimationFrame(updateFilterSlider);
+},{passive:true});
+
+function syncTopNavigation(){
+  document.querySelectorAll("[data-nav-filter]").forEach(link=>{
+    link.classList.toggle("active",link.dataset.navFilter === F);
+  });
+}
+
+document.querySelectorAll("[data-nav-filter]").forEach(link=>{
+  link.addEventListener("click",event=>{
+    event.preventDefault();
+
+    setFilter(link.dataset.navFilter);
+
+    const y = $("projects").getBoundingClientRect().top + window.scrollY - 95;
+
+    window.scrollTo({
+      top:y,
+      behavior:S.anim ? "smooth" : "auto"
+    });
+  });
+});
+
+/* DETAILS */
+
+document.querySelectorAll(".details").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const card = button.closest(".card");
+
+    $("dn").textContent = card.dataset.name || "Proje";
+    $("dd").textContent = card.dataset.desc || "";
+    $("dv").textContent = card.dataset.v || "-";
+    $("dm").textContent = card.dataset.mc || "-";
+    $("ds").textContent = card.dataset.size || "-";
+    $("du").textContent = card.dataset.up || "-";
+    $("dst").textContent = card.dataset.status || "-";
+    $("di").textContent = card.dataset.icon || "📦";
+    $("dtype").textContent =
+      card.querySelector(".type")?.textContent.trim() || "PROJECT";
+
+    openModal("details");
+  });
+});
+
+/* DOWNLOAD */
+
+document.querySelectorAll("a.download[href]").forEach(link=>{
+  link.addEventListener("click",event=>{
+    if(!isLoggedIn()){
+      event.preventDefault();
+      openModal("login");
+      return;
+    }
+
+    const name = link.closest(".card")?.dataset.name || "Dosya";
+    const icon = link.querySelector(".dl-icon");
+
+    link.classList.add("is-loading");
+    if(icon) icon.textContent = "⬇";
+
+    setTimeout(()=>{
+      link.classList.remove("is-loading");
+      link.classList.add("is-done");
+      if(icon) icon.textContent = "✓";
+
+      toast("İndirme başladı",`${name} indiriliyor.`);
+
+      setTimeout(()=>{
+        link.classList.remove("is-done");
+        if(icon) icon.textContent = "⬇";
+      },1600);
+    },550);
+  });
+});
+
+/* FAQ */
+
+document.querySelectorAll(".faq").forEach(faq=>{
+  faq.addEventListener("click",()=>{
+    faq.classList.toggle("open");
+  });
+});
+
+$("helpSearch").addEventListener("input",event=>{
+  const query = event.target.value.toLowerCase();
+
+  document.querySelectorAll(".faq").forEach(faq=>{
+    faq.style.display = faq.textContent.toLowerCase().includes(query) ? "" : "none";
+  });
+});
+
+/* API */
+
+async function post(url,data){
+  const response = await fetch(url,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(data)
+  });
+
+  const json = await response.json().catch(()=>({}));
+
+  if(!response.ok){
+    throw new Error(json.error || "İstek gönderilemedi.");
+  }
+
+  return json;
+}
+
+/* IDEA */
+
+$("sendIdea").addEventListener("click",async()=>{
+  if(!requireLogin()) return;
+
+  const title = $("ideaTitle").value.trim();
+  const message = $("ideaDescription").value.trim();
+
+  if(!title || !message){
+    toast("Eksik bilgi","Başlık ve açıklamayı doldur.");
+    return;
+  }
+
+  const button = $("sendIdea");
+  const oldText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "Gönderiliyor...";
+
+  try{
+    const result = await post("/api/idea",{
+      title:`[${$("ideaType").value} | ${$("ideaPriority").value}] ${title}`,
+      message,
+      username:currentUser?.username || "Kullanıcı"
+    });
+
+    $("ideaTitle").value = "";
+    $("ideaDescription").value = "";
+
+    closeModal();
+    toast("Fikir gönderildi",result.message || "Başarıyla gönderildi.");
+  }catch(error){
+    toast("Hata",error.message);
+  }finally{
+    button.disabled = false;
+    button.textContent = oldText;
+  }
+});
+
+/* SUPPORT */
+
+$("sendSupport").addEventListener("click",async()=>{
+  if(!requireLogin()) return;
+
+  const title = $("supportTitle").value.trim();
+  const message = $("supportDescription").value.trim();
+
+  if(!title || !message){
+    toast("Eksik bilgi","Konu ve açıklamayı doldur.");
+    return;
+  }
+
+  const button = $("sendSupport");
+  const oldText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "Gönderiliyor...";
+
+  try{
+    const result = await post("/api/support",{
+      title:`[${$("supportCategory").value}] ${title}`,
+      message,
+      username:$("supportContact").value.trim() ||
+        currentUser?.username ||
+        "Kullanıcı"
+    });
+
+    $("supportTitle").value = "";
+    $("supportDescription").value = "";
+    $("supportContact").value = "";
+
+    closeModal();
+
+    let text = result.message || "Başarıyla gönderildi.";
+    if(result.id) text += ` ID: ${result.id}`;
+
+    toast("Destek talebi oluşturuldu",text);
+  }catch(error){
+    toast("Hata",error.message);
+  }finally{
+    button.disabled = false;
+    button.textContent = oldText;
+  }
+});
+
+/* SETTINGS TABS */
+
+document.querySelectorAll("[data-settings-tab]").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    const page = tab.dataset.settingsTab;
+
+    document.querySelectorAll("[data-settings-tab]").forEach(item=>{
+      item.classList.toggle("active",item === tab);
+    });
+
+    document.querySelectorAll("[data-settings-page]").forEach(item=>{
+      item.classList.toggle("active",item.dataset.settingsPage === page);
+    });
+
+    requestAnimationFrame(()=>{
+      $("settings").querySelector(".settings-content").scrollTo({
+        top:0,
+        behavior:S.anim ? "smooth" : "auto"
+      });
+    });
+  });
+});
+
+/* SETTINGS */
+
+[
+  ["dark","dark"],
+  ["anim","anim"],
+  ["compact","compact"],
+  ["favorites","favorites"],
+  ["notifications","notifications"],
+  ["hoverEffects","hoverEffects"],
+  ["glowEffects","glowEffects"],
+  ["glassEffect","glassEffect"],
+  ["gridEffect","gridEffect"]
+].forEach(([id,key])=>{
+  $(id).addEventListener("change",event=>{
+    S[key] = event.target.checked;
+    saveSettings();
+    applySettings();
+  });
+});
+
+$("animSpeed").addEventListener("input",event=>{
+  S.animSpeed = Number(event.target.value);
+
+  document.documentElement.style.setProperty("--anim-speed",S.animSpeed);
+  updateSpeedText();
+});
+
+$("animSpeed").addEventListener("change",event=>{
+  S.animSpeed = Number(event.target.value);
+  saveSettings();
+  applySettings();
+});
+
+$("toastTime").addEventListener("change",event=>{
+  S.toastTime = Number(event.target.value);
+  saveSettings();
+});
+
+$("toastPosition").addEventListener("change",event=>{
+  S.toastPosition = event.target.value;
+  saveSettings();
+});
+
+$("sortOrder").addEventListener("change",event=>{
+  S.sortOrder = event.target.value;
+  saveSettings();
+  filterCards();
+});
+
+$("defaultFilter").addEventListener("change",event=>{
+  S.filter = event.target.value;
+  F = S.filter;
+
+  saveSettings();
+  filterCards();
+  syncTopNavigation();
+});
+
+document.querySelectorAll(".color").forEach(button=>{
+  button.addEventListener("click",()=>{
+    S.color = button.dataset.color;
+    saveSettings();
+    applySettings();
+  });
+});
+
+$("clearFav").addEventListener("click",()=>{
+  localStorage.removeItem("kfFav");
+  setupFavorites();
+  toast("Favoriler","Favoriler temizlendi.");
+});
+
+$("reset").addEventListener("click",()=>{
+  localStorage.removeItem("kfSettings");
+  localStorage.removeItem("kfFav");
+  location.reload();
+});
+
+window.addEventListener("resize",()=>{
+  requestAnimationFrame(updateFilterSlider);
+},{passive:true});
+
+/* START */
+
+applySettings();
+setupFavorites();
+filterCards();
+syncTopNavigation();
+fetchMe();
+
+requestAnimationFrame(updateFilterSlider);
+</script>
+
+</body>
+</html>
